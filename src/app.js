@@ -48,10 +48,14 @@ let appliedRatio=0,bufferWidth=0,bufferHeight=0,lastRatioChange=0;
 const scene=new T.Scene();
 const camera=new T.PerspectiveCamera(33,1,.035,120);
 const car=await loadCar();scene.add(car);
-const carColorInput=$('car-color');
-const CAR_COLOR_KEY='scud-car-color';
-function applyCarColor(value){
-  const color=new T.Color(value);
+const liveryDialog=$('livery-dialog'),liveryBg=$('livery-bg'),liveryText=$('livery-text'),liveryInk=$('livery-ink');
+const LIVERY_KEY='scud-front-livery';
+let liveryTexture;
+function applyLivery({bg, text, ink}){
+  const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=1024;
+  const ctx=canvas.getContext('2d');ctx.fillStyle=bg;ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle=ink;ctx.font='700 112px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text||'',512,512);
+  liveryTexture?.dispose();liveryTexture=new T.CanvasTexture(canvas);liveryTexture.colorSpace=T.SRGBColorSpace;
   car.traverse(object=>{
     if(!object.isMesh)return;
     const materials=[].concat(object.material||[]);
@@ -59,20 +63,20 @@ function applyCarColor(value){
       if(!material||!material.color)return;
       // Tint the livery/paint materials while leaving carbon, tyres, glass and metal hardware intact.
       const name=String(material.name||'').toLowerCase();
-      const customizable=/(paint|livery|body|cowl|shell|red|crimson|carbon crown|carbon port|carbon starboard|scud enclosure lid)/.test(name);
-      if(material.map && !customizable)continue;
-      if(!material.map && !customizable && material.color.r<.35)continue;
-      material.color.copy(color);
+      if(!/(carbon crown|carbon port|carbon starboard|scud enclosure lid)/.test(name))return;
+      material.map=liveryTexture;material.needsUpdate=true;material.color.set(0xffffff);
     }
   });
-  carColorInput.value='#'+color.getHexString();
-  try{localStorage.setItem(CAR_COLOR_KEY,carColorInput.value);}catch{}
+  liveryBg.value=bg;liveryText.value=text;liveryInk.value=ink;
+  try{localStorage.setItem(LIVERY_KEY,JSON.stringify({bg,text,ink}));}catch{}
 }
-let savedCarColor='#ac0b26';
-try{savedCarColor=localStorage.getItem(CAR_COLOR_KEY)||savedCarColor;}catch{}
-carColorInput.value=savedCarColor;
-carColorInput.addEventListener('input',()=>applyCarColor(carColorInput.value));
-applyCarColor(savedCarColor);
+let savedLivery={bg:'#182126',text:'SCUD',ink:'#f4f1e8'};
+try{savedLivery={...savedLivery,...JSON.parse(localStorage.getItem(LIVERY_KEY)||'{}')};}catch{}
+applyLivery(savedLivery);
+$('livery-open').onclick=()=>liveryDialog.showModal();
+$('livery-close').onclick=()=>liveryDialog.close();
+$('livery-apply').onclick=()=>applyLivery({bg:liveryBg.value,text:liveryText.value,ink:liveryInk.value});
+$('livery-reset').onclick=()=>applyLivery({bg:'#182126',text:'SCUD',ink:'#f4f1e8'});
 const driver=await createScudDriver(car);
 addFinishes(car,maxAnisotropy);
 const studio=setupStudio(scene,renderer,car);
