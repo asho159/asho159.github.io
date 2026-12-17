@@ -48,6 +48,30 @@ let appliedRatio=0,bufferWidth=0,bufferHeight=0,lastRatioChange=0;
 const scene=new T.Scene();
 const camera=new T.PerspectiveCamera(33,1,.035,120);
 const car=await loadCar();scene.add(car);
+const carColorInput=$('car-color');
+const CAR_COLOR_KEY='scud-car-color';
+function applyCarColor(value){
+  const color=new T.Color(value);
+  car.traverse(object=>{
+    if(!object.isMesh)return;
+    const materials=[].concat(object.material||[]);
+    for(const material of materials){
+      if(!material||!material.color)return;
+      // Tint the livery/paint materials while leaving carbon, tyres, glass and metal hardware intact.
+      const name=String(material.name||'').toLowerCase();
+      if(material.map && !/(paint|livery|body|cowl|shell|red|crimson)/.test(name))continue;
+      if(!material.map && !/(paint|livery|body|cowl|shell|red|crimson)/.test(name) && material.color.r<.35)continue;
+      material.color.copy(color);
+    }
+  });
+  carColorInput.value='#'+color.getHexString();
+  try{localStorage.setItem(CAR_COLOR_KEY,carColorInput.value);}catch{}
+}
+let savedCarColor='#ac0b26';
+try{savedCarColor=localStorage.getItem(CAR_COLOR_KEY)||savedCarColor;}catch{}
+carColorInput.value=savedCarColor;
+carColorInput.addEventListener('input',()=>applyCarColor(carColorInput.value));
+applyCarColor(savedCarColor);
 const driver=await createScudDriver(car);
 addFinishes(car,maxAnisotropy);
 const studio=setupStudio(scene,renderer,car);
