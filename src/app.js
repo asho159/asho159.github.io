@@ -59,8 +59,9 @@ function applyCarColor(value){
       if(!material||!material.color)return;
       // Tint the livery/paint materials while leaving carbon, tyres, glass and metal hardware intact.
       const name=String(material.name||'').toLowerCase();
-      if(material.map && !/(paint|livery|body|cowl|shell|red|crimson)/.test(name))continue;
-      if(!material.map && !/(paint|livery|body|cowl|shell|red|crimson)/.test(name) && material.color.r<.35)continue;
+      const customizable=/(paint|livery|body|cowl|shell|red|crimson|carbon crown|carbon port|carbon starboard|scud enclosure lid)/.test(name);
+      if(material.map && !customizable)continue;
+      if(!material.map && !customizable && material.color.r<.35)continue;
       material.color.copy(color);
     }
   });
