@@ -90,6 +90,13 @@ liveryCanvas.addEventListener('pointerdown',e=>{drawing=true;[startX,startY]=poi
 liveryCanvas.addEventListener('pointermove',e=>{if(!drawing)return;const [x,y]=point(e);liveryCtx.strokeStyle=$('draw-color').value;liveryCtx.fillStyle=$('draw-color').value;liveryCtx.lineWidth=12;liveryCtx.lineCap='round';if(drawMode==='brush'){liveryCtx.beginPath();liveryCtx.moveTo(startX,startY);liveryCtx.lineTo(x,y);liveryCtx.stroke();startX=x;startY=y;}});
 liveryCanvas.addEventListener('pointerup',e=>{if(!drawing)return;drawing=false;const [x,y]=point(e);if(drawMode==='rect')liveryCtx.fillRect(startX,startY,x-startX,y-startY);if(drawMode==='circle'){const r=Math.hypot(x-startX,y-startY);liveryCtx.beginPath();liveryCtx.arc(startX,startY,r,0,Math.PI*2);liveryCtx.fill();}updateLiveryTexture();});
 $('draw-clear').onclick=()=>applyLivery({bg:liveryBg.value,text:'',ink:liveryInk.value});
+$('livery-image').addEventListener('change',event=>{
+  const file=event.target.files?.[0];if(!file)return;
+  const image=new Image();image.onload=()=>{
+    const scale=Math.min(300/image.width,260/image.height,1),w=image.width*scale,h=image.height*scale;
+    liveryCtx.drawImage(image,(640-w)/2,(360-h)/2,w,h);updateLiveryTexture();URL.revokeObjectURL(image.src);
+  };image.src=URL.createObjectURL(file);
+});
 const driver=await createScudDriver(car);
 addFinishes(car,maxAnisotropy);
 const studio=setupStudio(scene,renderer,car);
