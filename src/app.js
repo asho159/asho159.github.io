@@ -49,13 +49,17 @@ const scene=new T.Scene();
 const camera=new T.PerspectiveCamera(33,1,.035,120);
 const car=await loadCar();scene.add(car);
 const liveryDialog=$('livery-dialog'),liveryBg=$('livery-bg'),liveryText=$('livery-text'),liveryInk=$('livery-ink');
+const liveryCanvas=$('livery-canvas'),liveryCtx=liveryCanvas.getContext('2d');
 const LIVERY_KEY='scud-front-livery';
 let liveryTexture;
+function updateLiveryTexture(){
+  liveryTexture?.dispose();liveryTexture=new T.CanvasTexture(liveryCanvas);liveryTexture.colorSpace=T.SRGBColorSpace;liveryTexture.needsUpdate=true;
+  car.traverse(object=>{if(!object.isMesh)return;for(const material of [].concat(object.material||[])){const name=String(material?.name||'').toLowerCase();if(/carbon crown|carbon port|carbon starboard|scud enclosure lid/.test(name)){material.map=liveryTexture;material.color.set(0xffffff);material.needsUpdate=true;}}});
+}
 function applyLivery({bg, text, ink}){
-  const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=1024;
-  const ctx=canvas.getContext('2d');ctx.fillStyle=bg;ctx.fillRect(0,0,canvas.width,canvas.height);
-  ctx.fillStyle=ink;ctx.font='700 112px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text||'',512,512);
-  liveryTexture?.dispose();liveryTexture=new T.CanvasTexture(canvas);liveryTexture.colorSpace=T.SRGBColorSpace;
+  liveryCtx.fillStyle=bg;liveryCtx.fillRect(0,0,liveryCanvas.width,liveryCanvas.height);
+  liveryCtx.fillStyle=ink;liveryCtx.font='700 72px Arial';liveryCtx.textAlign='center';liveryCtx.textBaseline='middle';liveryCtx.fillText(text||'',320,180);
+  updateLiveryTexture();
   car.traverse(object=>{
     if(!object.isMesh)return;
     const materials=[].concat(object.material||[]);
@@ -77,6 +81,15 @@ $('livery-open').onclick=()=>liveryDialog.showModal();
 $('livery-close').onclick=()=>liveryDialog.close();
 $('livery-apply').onclick=()=>applyLivery({bg:liveryBg.value,text:liveryText.value,ink:liveryInk.value});
 $('livery-reset').onclick=()=>applyLivery({bg:'#182126',text:'SCUD',ink:'#f4f1e8'});
+$('livery-bg').oninput=()=>applyLivery({bg:liveryBg.value,text:liveryText.value,ink:liveryInk.value});
+$('livery-ink').oninput=()=>applyLivery({bg:liveryBg.value,text:liveryText.value,ink:liveryInk.value});
+for(const button of document.querySelectorAll('[data-draw]'))button.onclick=()=>drawMode=button.dataset.draw;
+let drawMode='brush',drawing=false,startX=0,startY=0;
+const point=e=>{const r=liveryCanvas.getBoundingClientRect();return [(e.clientX-r.left)*liveryCanvas.width/r.width,(e.clientY-r.top)*liveryCanvas.height/r.height]};
+liveryCanvas.addEventListener('pointerdown',e=>{drawing=true;[startX,startY]=point(e);liveryCanvas.setPointerCapture(e.pointerId);});
+liveryCanvas.addEventListener('pointermove',e=>{if(!drawing)return;const [x,y]=point(e);liveryCtx.strokeStyle=$('draw-color').value;liveryCtx.fillStyle=$('draw-color').value;liveryCtx.lineWidth=12;liveryCtx.lineCap='round';if(drawMode==='brush'){liveryCtx.beginPath();liveryCtx.moveTo(startX,startY);liveryCtx.lineTo(x,y);liveryCtx.stroke();startX=x;startY=y;}});
+liveryCanvas.addEventListener('pointerup',e=>{if(!drawing)return;drawing=false;const [x,y]=point(e);if(drawMode==='rect')liveryCtx.fillRect(startX,startY,x-startX,y-startY);if(drawMode==='circle'){const r=Math.hypot(x-startX,y-startY);liveryCtx.beginPath();liveryCtx.arc(startX,startY,r,0,Math.PI*2);liveryCtx.fill();}updateLiveryTexture();});
+$('draw-clear').onclick=()=>applyLivery({bg:liveryBg.value,text:'',ink:liveryInk.value});
 const driver=await createScudDriver(car);
 addFinishes(car,maxAnisotropy);
 const studio=setupStudio(scene,renderer,car);

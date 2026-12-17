@@ -157,6 +157,7 @@
   <label>배경색 <input id="livery-bg" type="color" value="#182126"></label>
   <label>문구 <input id="livery-text" type="text" maxlength="24" value="SCUD" placeholder="커버에 넣을 문구"></label>
   <label>문구색 <input id="livery-ink" type="color" value="#f4f1e8"></label>
+  <div class="livery-draw"><canvas id="livery-canvas" width="640" height="360"></canvas><div class="livery-tools"><button type="button" data-draw="brush">브러시</button><button type="button" data-draw="rect">사각형</button><button type="button" data-draw="circle">원</button><input id="draw-color" type="color" value="#e43b4f" aria-label="그리기 색상"><button id="draw-clear" type="button">그림 지우기</button></div></div>
   <div class="livery-actions"><button id="livery-reset" type="button">초기화</button><button id="livery-apply" type="button">적용</button><button id="livery-close" type="button">닫기</button></div>
 </dialog>
 <dialog id="track-dialog" aria-labelledby="track-dialog-title">
