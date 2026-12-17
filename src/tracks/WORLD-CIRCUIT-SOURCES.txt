@@ -1,0 +1,62 @@
+2025 World Championship circuits
+
+Centerlines
+https://github.com/bacinger/f1-circuits/tree/fda4a2f74728fa033c81ba8d3b628966a4a095d2
+MIT, see F1-DATA-LICENSE.txt. Coordinates have been projected into metres.
+Monaco uses the mapped Boulevard Albert Ier timing straight.
+The game projects east to -X and north to +Z. FIA 2025 diagram alignment
+defines the control and grid stations, including the Hamilton Straight at
+Silverstone and the counterclockwise Singapore lap. Signed station distances
+are measured along the in-game centreline and remain estimates.
+
+Elevation
+Open-Meteo Elevation API, Copernicus DEM GLO-90. Data provided under CC BY 4.0.
+https://open-meteo.com/en/docs/elevation-api
+https://creativecommons.org/licenses/by/4.0/
+Samples were smoothed and relative heights were calculated. Monaco's tunnel and waterfront
+and the Suzuka crossover were adjusted, since the raster cannot resolve separate road decks.
+
+Aerial reference
+Esri World Imagery, used as a reference. The game includes original geometry traced from
+visible features and does not distribute the imagery.
+https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer
+
+FIA event drawings and official circuit data
+https://www.fia.com/documents/championships/season/season-2025-2071/championships/fia-formula-one-world-championship-14
+https://www.formula1.com/en/racing/2025/singapore
+Pit entrances, widths, barriers, corner stations, DRS stations and buildings are approximate.
+Monaco has a tunnel shell and corrected coastal grades. Abu Dhabi has a separate pit exit underpass. Tunnel elevations and banking are estimates.
+
+2025 FIA map references
+https://www.fia.com/system/files/decision-document/2025_bahrain_grand_prix_-_event_notes_-_circuit_map_v4.pdf
+https://www.fia.com/system/files/decision-document/2025_japanese_grand_prix_-_event_notes_-_circuit_map_pit_lane_quarantine_and_red_zone.pdf
+https://www.fia.com/system/files/decision-document/2025_emilia_romagna_grand_prix_-_race_director_event_notes_-_circuit_map_pit_lane_emergency_exits_quarantine_zone_and_red_zones.pdf
+https://www.fia.com/system/files/decision-document/2025_monaco_event_-_circuit_map_-_monaco_2025_revised.pdf
+https://www.fia.com/system/files/decision-document/2025_british_grand_prix_-_event_notes_-_circuit_map_pit_lane_emergency_exits_quarantine_zone_and_red_zones_.pdf
+https://www.fia.com/system/files/decision-document/2025_singapore_grand_prix_-_event_notes_-_circuit_map_pit_lane_emergency_exits_map_and_quarantine_zone.pdf
+https://www.fia.com/system/files/decision-document/2025_abu_dhabi_grand_prix_-_event_notes_-_circuit_map_pit_lane_drawing_emergency_exits_map_quarantine_zone_and_red_zones.pdf
+
+Pit speed references
+https://www.fia.com/system/files/decision-document/2025_monaco_grand_prix_-_race_directors_event_notes_.pdf
+https://www.racefans.net/2025/10/01/pit-lane-speed-limit-raised-for-singapore-gp-in-bid-to-increase-strategy-options/
+
+
+2025 DRS and gate references for the existing circuits
+https://www.fia.com/system/files/decision-document/2025_italian_grand_prix_-_event_notes_-_circuit_map_pit_lane_emergency_exit_map_quarantine_zone_and_red_zones.pdf
+https://www.fia.com/system/files/decision-document/2025_belgian_grand_prix_-_event_notes_-_circuit_map_pit_lane_emergency_exits_quarantine_zone_and_red_zones.pdf
+https://www.fia.com/system/files/decision-document/2025_austrian_grand_prix_-_event_notes_-_circuit_map_pit_lane_emergency_exit_map_quarantine_zone_red_zones.pdf
+https://www.fia.com/system/files/decision-document/2025_british_grand_prix_-_event_notes_-_circuit_map_v2.pdf
+https://www.fia.com/sites/default/files/documents/fia_2025_formula_1_technical_regulations_-_issue_03_-_2025-04-07.pdf
+
+2025 Formula 1 official pole-lap video references
+Bahrain: https://www.formula1.com/en/latest/article/watch-ride-onboard-with-piastri-for-his-pole-position-lap-in-bahrain.1HjACgEKCkvm6oyF7ES47R
+Suzuka: https://www.youtube.com/watch?v=puWsv5-4ELg
+Imola: https://www.youtube.com/watch?v=ccWPAckvLPk
+Monaco: https://www.youtube.com/watch?v=_5Lr6fDIZG8
+Red Bull Ring: https://www.youtube.com/watch?v=nEWdQ4QeF5w
+Silverstone: https://www.youtube.com/watch?v=ooeujTa2-k8
+Spa: https://www.youtube.com/watch?v=dO7UdNWjtsw
+Monza: https://www.youtube.com/watch?v=wgZdpFRpZCs
+Singapore: https://www.youtube.com/watch?v=UsYE6ctkLEg
+Abu Dhabi: https://www.youtube.com/watch?v=_cc-TFhBZSw
+Video playback and frame-by-frame comparison remain unverified.

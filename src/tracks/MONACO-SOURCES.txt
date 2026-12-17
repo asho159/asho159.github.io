@@ -1,0 +1,49 @@
+SCUD · Circuit de Monaco scenery
+
+Map data © OpenStreetMap contributors. Open Database License (ODbL) 1.0.
+https://www.openstreetmap.org/copyright
+https://opendatacommons.org/licenses/odbl/1-0/
+Projected and selected derivative database: monaco-map.js, available alongside this file
+under the same license. The extract contains footprints, streets, shoreline, piers,
+gardens, stairs and pools. Current OSM geometry was reconciled against the 2025 map.
+https://api.openstreetmap.org/api/0.6/map?bbox=7.4177,43.7297,7.4311,43.7435
+Game meshes and façade art are original. Untagged building heights and decorative
+details are estimates. Some mapped footprints were excluded for race-road clearance.
+
+Elevation: Copernicus DEM GLO-30 Public COG tile N43 E007, sampled, filtered and blended
+into the existing game road grades. Contains modified Copernicus DEM data.
+Source: © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018
+provided under COPERNICUS by the European Union and ESA; all rights reserved.
+https://doi.org/10.5270/esa-c5d3d65
+https://copernicus-dem-30m.s3.amazonaws.com/readme.html
+
+2025 race layout, street furniture and port placement:
+https://www.fia.com/system/files/decision-document/2025_monaco_grand_prix_-_race_directors_event_notes_-_circuit_map_pit_lane_map_ers_battery_containment_area_red_zones.pdf
+https://www.formula1.com/en/video/onboard-lando-norris-2025-pirelli-pole-position-award-lap-at-the-monaco-grand-prix.1833024466180836753
+https://acm.mc/archives-gpf1/formula-1-tag-heuer-grand-prix-de-monaco-2025/fan-experience/photos-2/
+
+Buildings and facilities:
+https://asset.montecarlosbm.com/2024-01/PPT%20CELEB%20UK%20-%20HP%2010.2023.pdf
+https://www.fairmont.com/en/destinations/europe/monaco/monte-carlo.html
+https://www.mairie.mc/le-stade-nautique-rainier-iii
+https://www.senategrandprix.com/Gallery
+
+2025 track geometry update
+The start/finish reference and local horizontal corrections were cross-checked
+against the FIA circuit drawing, OpenStreetMap circuit relation 148194 and
+the Esri World Imagery orthophoto. The control station has the same survey
+datum as the city scenery. Widths and kerb lengths are estimates from the
+orthophoto and the race-day view. Distances for timing use 3,337 m.
+https://www.openstreetmap.org/relation/148194
+https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer
+https://commons.wikimedia.org/wiki/Data:Monaco_F1_Track.map
+
+The race-day footage was checked against Norris's pole lap from the grid to
+the control line. Qualifying location traces for Norris and Leclerc were
+aligned to the mapped route to estimate relative road height. Tunnel points
+were filtered for lost and delayed samples. The race-day Leclerc pit clip
+shows the garage and departure; pit entry and the complete exit route were
+cross-checked with FIA Pit Lane Map V2, position and speed data and imagery.
+https://openf1.org/docs/#location
+https://www.formula1.com/en/video/dhl-fastest-pit-stop-2025-monaco-grand-prix.1833180146392036129
+https://www.fia.com/system/files/decision-document/2025_monaco_grand_prix_-_race_director_event_notes_-_pit_lane_map_v2.pdf

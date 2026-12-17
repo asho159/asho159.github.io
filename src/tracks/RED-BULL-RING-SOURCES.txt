@@ -1,0 +1,28 @@
+RED BULL RING — Spielberg, Austria
+F1 2025 GP route, 4,318 m race lap. The FIA's 2025 drawing states
+4,326 m centreline length using the new measurement. The geometry uses
+the measured centreline while the lap counter uses the requested 2025 length.
+
+Map data © OpenStreetMap contributors, licensed ODbL 1.0
+https://www.openstreetmap.org/copyright
+https://opendatacommons.org/licenses/odbl/1-0/
+Circuit relation: https://www.openstreetmap.org/relation/5309181
+Pit lane way: https://www.openstreetmap.org/way/289111668
+The map-derived subset is separately distributed in red-bull-ring-data.js.
+The MotoGP chicane and the historic route were excluded from the racing surface.
+
+Elevation: Mapzen Terrain Tiles (December 2026), derivative sampled and
+interpolated from https://registry.opendata.aws/terrain-tiles/ (N47E014).
+Austria terrain data © offene Daten Österreichs – Digitales Geländemodell
+(DGM) Österreich, CC BY 3.0 AT. Europe terrain data produced using Copernicus
+data and information funded by the European Union (EU-DEM layers).
+SRTM data courtesy of the United States Geological Survey.
+https://github.com/tilezen/joerd/blob/master/docs/attribution.md
+Circuit grades are smoothed and fitted to the venue's published limits.
+
+Reference only: 2025 FIA event notes, circuit map and pit lane drawing
+https://www.fia.com/system/files/decision-document/2025_austrian_grand_prix_-_event_notes_-_circuit_map_pit_lane_emergency_exit_map_quarantine_zone_red_zones.pdf
+Venue map and facilities: https://www.redbullring.com/en/wp-content/uploads/sites/1/2022/04/Driving_Experiences_Fahrerlebnisse_Red_Bull_Ring_Broschuere_28092021.pdf
+World Imagery (Esri and contributors) consulted for outlines and facility siting.
+Images are not distributed with the game. Widths, barrier offsets, elevations
+and authored facility models are approximations, not track survey data.

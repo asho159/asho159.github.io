@@ -1,0 +1,1 @@
+{"private":true,"type":"module","scripts":{"build":"node scripts/package.mjs","test":"npm run build && node --test tests/*.test.mjs","db:generate":"drizzle-kit generate","dev":"node scripts/preview.mjs"},"devDependencies":{"@fontsource-variable/archivo":"^5.2.6","drizzle-kit":"^0.31.4","drizzle-orm":"^0.44.5","esbuild":"0.25.12","fflate":"0.8.2"}}

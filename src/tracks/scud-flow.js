@@ -1,0 +1,48 @@
+export const SCUD_FLOW = {
+  trackId: 'track02',
+  selectionName: 'FLOW',
+  number: '02',
+  name: 'SCUD FLOW',
+  description: '복합 코너링 테스트',
+  width: 8,
+  difficulty: 4,
+  available: true,
+  targetLength: 600,
+  sampleCount: 720,
+  // The coordinates use the game's +Z-forward view, with -X to the right.
+  controlPoints: [
+    [0, 0], [0, 39.156], [0, 84.404], [0, 93.105],
+    [-6.53, 106.07], [-20.801, 111.83], [-36.546, 104.417], [-43.507, 90.495],
+    [-41.767, 73.092], [-40.026, 56.559], [-47.858, 39.156], [-63.52, 20.883],
+    [-79.983, 2.58], [-91.961, -13.605], [-99.422, -30.451], [-92.661, -46.831],
+    [-81.98, -51.229], [-73.501, -48.719], [-68.023, -42.097], [-62.35, -28.301],
+    [-55.337, -21.732], [-47.231, -20.883], [-39.7, -25.691], [-36.394, -36.794],
+    [-42.789, -49.228], [-58.043, -58.556], [-65.765, -67.288], [-66.848, -75.11],
+    [-61.079, -84.817], [-43.616, -89.92], [-24.342, -86.927], [-8.701, -78.313],
+    [0, -64.39], [0, -52.208], [0, -29.585]
+  ],
+  startPosition: [0, 0.018, 0],
+  startHeading: 0,
+  checkpoints: [0.25, 0.5, 0.75],
+  strictTiming: true,
+  environmentType: 'scud_signature',
+  environmentConfig: {
+    paddock: [17, 9],
+    gantry: [0, 0, 0],
+    infieldLogo: [-24, 28],
+    // Distances along the centerline, measured from the start/finish.
+    rubber: [[55,95,-.75],[271,301,-.85],[343,361,.5],[419,440,-.65]],
+    rails: [[106,153,-1,8.1],[286,333,-1,8.1],[452,518,-1,8.1]],
+    tires: [[295,326,-1],[438,466,-1]],
+    brakeBoards: [250, 270, 280],
+    hairpinEntry: 290,
+  },
+  sections: [
+    {name:'SCUD STRAIGHT', from:548, to:84.4, targetSpeed:[65,80]},
+    {name:'C CURVE', from:84.4, to:183, targetSpeed:[35,50]},
+    {name:'S FLOW', from:183, to:290, targetSpeed:[40,55]},
+    {name:'SIGNATURE HAIRPIN', from:290, to:352, targetSpeed:[20,30]},
+    {name:'U CURVE', from:352, to:470, targetSpeed:[30,45]},
+    {name:'FINAL SWEEP', from:470, to:548, targetSpeed:[40,60]},
+  ],
+};

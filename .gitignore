@@ -1,0 +1,15 @@
+node_modules/
+out/
+dist/
+deployment/
+.openai/
+.env
+.env.*
+!.env.example
+*.sqlite
+*.sqlite-*
+*.db
+*.db-*
+__pycache__/
+*.pyc
+*.log
