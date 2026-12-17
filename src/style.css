@@ -36,6 +36,7 @@ h1{font:800 clamp(37px,4.6vw,72px)/.92 Archivo,sans-serif;font-stretch:125%;lett
 #livery-dialog label{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px}
 #livery-dialog input[type=text]{flex:1;min-width:0;padding:8px;border:1px solid #bbb;border-radius:4px}
 #livery-dialog input[type=color]{width:42px;height:32px;border:0;padding:0}
+.multi-note{font-size:13px;color:#666;max-width:420px}.multi-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.multi-actions button{padding:9px 14px}.multi-players{padding-left:24px;min-height:120px}.multi-players li{padding:6px 0;border-bottom:1px solid #ddd}
 .livery-draw{margin-top:16px}.livery-draw canvas{display:block;width:100%;height:auto;border:1px solid #bbb;background:#fff;touch-action:none}.livery-tools{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.livery-tools button{padding:7px 9px}
 .livery-tools input[type=file]{max-width:170px;font-size:12px}
 #viewbar button{border-radius:4px;min-width:36px;padding:0 8px;height:38px;font-size:14px;color:#464851}

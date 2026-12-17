@@ -166,6 +166,27 @@ driver.reset({velocity:0,heading:0,steerAngle:0,sessionTime:0});
 
 function info(open){workspace.classList.toggle('info-open',open);$('info-toggle').setAttribute('aria-expanded',String(open));$('info-toggle').textContent=open?'정보 닫기':'차량 정보';}
 $('info-toggle').onclick=()=>info(!workspace.classList.contains('info-open'));
+const multiDialog=$('multi-dialog'),multiPlayers=$('multi-players'),multiName=$('multi-name'),multiRoom=$('multi-room');
+const multiId=crypto.randomUUID(),multiChannel='scud-multiplayer-room';let multiRoomState=null,multiReady=false,multiHost=false;
+const multiBus='BroadcastChannel' in window?new BroadcastChannel(multiChannel):null;
+function multiRender(){
+  const players=multiRoomState?.players??[];multiPlayers.innerHTML=players.map(p=>`<li>${p.name}${p.ready?' · 준비 완료':''}${p.id===multiRoomState.host?' · 방장':''}</li>`).join('');
+  $('multi-ready').disabled=!multiRoomState;$('multi-start').disabled=!multiHost||players.length<1||!players.every(p=>p.ready);
+}
+function multiSend(message){multiBus?.postMessage(message);}
+function multiReceive(message){
+  if(!multiRoomState||message.room!==multiRoomState.code)return;
+  if(message.type==='join'&&multiHost&&multiRoomState.players.length<8){multiRoomState.players.push({id:message.id,name:message.name,ready:false});multiSend({type:'state',room:multiRoomState.code,state:multiRoomState});}
+  if(message.type==='state'){multiRoomState=message.state;multiReady=multiRoomState.players.find(p=>p.id===multiId)?.ready??false;multiRender();}
+  if(message.type==='ready'&&multiHost){const p=multiRoomState.players.find(p=>p.id===message.id);if(p)p.ready=message.ready;multiSend({type:'state',room:multiRoomState.code,state:multiRoomState});}
+  if(message.type==='start'){alert('멀티플레이 카운트다운을 시작합니다. 실제 주행 동기화는 다음 단계에서 연결됩니다.');}
+}
+multiBus?.addEventListener('message',e=>multiReceive(e.data));
+$('multi-nav').onclick=()=>multiDialog.showModal();$('multi-close').onclick=()=>multiDialog.close();
+$('multi-create').onclick=()=>{const code=(multiRoom.value||Math.random().toString(36).slice(2,8)).toUpperCase();multiRoom.value=code;multiHost=true;multiRoomState={code,host:multiId,players:[{id:multiId,name:multiName.value||'PLAYER',ready:false}]};multiRender();multiSend({type:'state',room:code,state:multiRoomState});};
+$('multi-join').onclick=()=>{const code=multiRoom.value.trim().toUpperCase();if(!code)return;multiHost=false;multiRoomState={code,host:null,players:[]};multiSend({type:'join',room:code,id:multiId,name:multiName.value||'PLAYER'});multiRender();};
+$('multi-ready').onclick=()=>{multiReady=!multiReady;const p=multiRoomState?.players.find(p=>p.id===multiId);if(p)p.ready=multiReady;multiSend({type:'ready',room:multiRoomState.code,id:multiId,ready:multiReady});multiRender();};
+$('multi-start').onclick=()=>multiSend({type:'start',room:multiRoomState.code});
 const dialog=$('ref-dialog');
 $('reference').onclick=()=>{dialog.showModal();};
 $('close-ref').onclick=()=>dialog.close();
