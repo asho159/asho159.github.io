@@ -2,6 +2,50 @@
 
 SCUD GCS-30 전기 포뮬러 차량을 살펴보고 영광 서킷에서 타임 어택을 즐기는 브라우저 기반 3D 시뮬레이터입니다.
 
+> **개발 상태 (2026-12-19):** 아래의 최근 변경 사항은 로컬 개발 소스 기준입니다. `main`은 문서 브랜치이고, 실행 가능한 소스는 `SKILL` 브랜치에 있습니다. 로컬 변경 사항이 모두 원격 `SKILL` 브랜치에 반영된 것은 아닙니다.
+
+## 최근 개발 기능
+
+- **차량 뷰어:** GCS-30 3D 모델, 회전·확대/축소, 카메라 전환, 차량 정보 및 외관 확인.
+- **타임 어택:** 영광 및 SCUD 오리지널 코스 선택, 출발 그리드, 체크포인트·랩 타임·기록, 트랙 경계와 충돌 처리. 코스 선택 미리보기는 밝은 격자 지도와 출발선으로 표시됩니다.
+- **주행·조작:** 키보드 및 터치 조작, 모바일 UI, 카메라·오디오 옵션, 타이어·노면·날씨에 따른 주행 모델.
+- **피트/차고 연출:** 차량 정비, 정비사 대기 및 이동, 타이어 커버, TV와 로컬 MP4 재생, 차고 소품 및 서킷 주변 건물·조경.
+- **계정·기록:** 게스트 주행, 로컬 기록, 서버 인증·랭킹 및 검증 로직. 멀티플레이 로비는 현재 로컬 연출/미리보기이며 실제 온라인 동시 주행 서버는 아직 지원하지 않습니다.
+
+## 핵심 구조와 기술 스택
+
+| 경로 | 역할 |
+| --- | --- |
+| `src/app.js`, `src/index.html`, `src/style.css` | 앱 초기화, UI, 렌더 루프 및 화면 스타일 |
+| `src/tracks/`, `src/*scenery.js`, `src/pit-*.js` | 트랙 데이터, 주변 환경, 피트 연출 |
+| `src/race.js`, `src/vehicle.js`, `src/tires.js` | 주행·차량·타이어 시뮬레이션 |
+| `src/car-assets/`, `src/track-assets/`, `src/audio/`, `model/` | 모델·텍스처·미디어·Blender 원본 |
+| `worker/`, `drizzle/` | 인증·랭킹 API, DB 스키마와 마이그레이션 |
+| `scripts/`, `tests/` | 빌드·로컬 서버, Node.js 자동 테스트 |
+
+프런트엔드는 **JavaScript ES Modules, HTML/CSS, Three.js/WebGL**이며 빌드에는 **Node.js/npm, esbuild, fflate**를 사용합니다. 서버는 **Fetch API 기반 Worker**, 로컬 미리보기는 **Node.js HTTP + SQLite**, DB 계층은 **Drizzle ORM/Kit**입니다. 테스트는 **Node.js 내장 `node:test`**를 사용합니다. React 또는 Vite 프로젝트는 아닙니다.
+
+## 실행과 테스트 요약
+
+Node.js 24 이상 권장. 개발 소스가 있는 브랜치를 체크아웃한 뒤 프로젝트 루트에서 실행합니다.
+
+```sh
+git clone --branch SKILL https://github.com/asho159/asho159.github.io.git scud-gcs30
+cd scud-gcs30
+npm ci
+npm run build
+npm run dev
+```
+
+브라우저에서 `http://localhost:5173`을 엽니다. `npm run dev`는 HMR 서버가 아니므로 소스를 수정한 뒤에는 다시 빌드하고 서버를 재시작해야 합니다. Windows PowerShell에서 실행 정책으로 `npm`이 막히면 `npm.cmd`를 사용하세요. TV 영상은 로컬 미리보기에서 기본적으로 `~/Downloads/SCUD.mp4`를 읽으며 `SCUD_VIDEO` 환경 변수로 경로를 지정할 수 있습니다. 이 로컬 파일은 저장소에 포함되지 않습니다.
+
+```sh
+npm test                       # 빌드 후 전체 Node.js 테스트
+node --test tests/touch.test.mjs # 개별 테스트 예시
+```
+
+`out/`은 정적 클라이언트 산출물, `dist/`는 빌드된 클라이언트/서버 코드입니다. 온라인 인증·랭킹 운영에는 별도의 DB와 Worker 환경 설정이 필요합니다.
+
 - [기존 V27 게임 플레이](https://scud-gcs-30-simulator.mskim20061006.chatgpt.site)
 - [개발 코드 · SKILL 브랜치](https://github.com/asho159/asho159.github.io/tree/SKILL)
 - [프로젝트 안내 · main 브랜치](https://github.com/asho159/asho159.github.io/tree/main)
