@@ -296,19 +296,55 @@ export function buildYeonggwangScenery({T,group,course,batch,makeBatch,aggregate
   const nearPaddock=new T.Group(),farPaddock=new T.Group();
   farPaddock.visible=false;group.add(nearPaddock,farPaddock);
   const equipment=makeBatch(T,nearPaddock);
-  const canopy=new T.CylinderGeometry(.14,Math.SQRT1_2,1,4,1,false,Math.PI/4);
+  let garageNumber=0;
+  const facadeMaterial=new T.MeshStandardMaterial({map:aggregate,roughness:.91});
+  const glazingMaterial=new T.MeshStandardMaterial({roughness:.22,metalness:.45});
   const wheel=new T.CylinderGeometry(.32,.32,.22,10);
   for(const [u,v,yaw] of [[225,763,.1],[248,782,.1],[263,810,.08],[268,834,.08],
     [268,953,-.17],[245,973,-.17],[166,878,.04],[163,906,.04]]){
     const [x,z]=yeonggwangPoint([u,v]);
     if(blocked(x,z,5.8,5.8,yaw,0,4.2))continue;
     occupied.push([x,z,4,4]);
-    batch.box(0xd8dbd6,x,2.43,z,5.5,.20,5.5,yaw);
-    batch.unit(canopy,0xf4f3eb,x,3.00,z,5.6,1.02,5.6,yaw);
-    for(const across of [-2.52,2.52])for(const along of [-2.52,2.52]){
-      const px=x+Math.cos(yaw)*across+Math.sin(yaw)*along;
-      const pz=z-Math.sin(yaw)*across+Math.cos(yaw)*along;
-      batch.box(0x818d91,px,1.18,pz,.075,2.36,.075,yaw);
+    garageNumber++;
+    const part=(color,a,y,b,w,h,d,material)=>batch.box(color,x+Math.cos(yaw)*a+Math.sin(yaw)*b,y,z-Math.sin(yaw)*a+Math.cos(yaw)*b,w,h,d,yaw,material);
+    // Replace temporary white tents with permanent numbered, unbranded garage bays.
+    part(0xc7c6bf,0,3,0,5.5,6,5.5,facadeMaterial);
+    part(0x747a7b,0,.16,0,5.6,.32,5.6);
+    part(0x192731,0,1.5,2.77,4.65,2.8,.08);
+    for(let slat=0;slat<13;slat++)part(slat%3?0x858b8c:0x7c8385,0,.2+slat*.20,2.84,4.55,.16,.08,batch.metal);
+    for(const a of [-2.48,2.48])part(0x263641,a,1.55,2.85,.16,3.1,.18);
+    part(0x963344,0,3.22,2.83,5.5,.16,.14);
+    part(0x15252c,0,4.65,2.78,5.15,1.8,.1);
+    for(let window=0;window<4;window++){
+      const a=-1.92+window*1.28;
+      part(window%2?0x526872:0x405764,a,4.65,2.85,1.17,1.58,.07,glazingMaterial);
+      part(0xa7acad,a-.62,4.65,2.96,.055,1.8,.15,batch.metal);
+      part(0x71818a,a,5.25,2.9,1.12,.045,.02);
+    }
+    for(const y of [3.78,5.52])part(0xa4aaac,0,y,2.96,5.25,.08,.22,batch.metal);
+    part(0x7e878b,0,3.72,3.02,5.35,.09,.45,batch.metal);
+    part(0x243541,0,6.12,0,5.75,.24,5.75);
+    part(0xcbd3d8,0,3,3.05,5.6,.12,.5);
+    // Construction-scale details: panel joints, rainwater goods, coping and service access.
+    for(const side of [-1,1]){
+      for(let along=-2;along<=2;along+=1)part(0x939b9b,side*2.76,3.1,along,.025,5.5,.025);
+      for(const y of [1.9,3.8])part(0x9ca2a1,side*2.76,y,0,.025,.035,5.4);
+      part(0x657078,side*2.64,2.9,2.97,.085,5.8,.09,batch.metal);
+      part(0xbfc3c2,side*2.73,6.30,0,.13,.16,5.6,batch.metal);
+    }
+    part(0x929c9f,0,6.24,2.84,5.6,.16,.22,batch.metal);
+    part(0x39454c,2.79,1.2,-1.5,.06,2.2,.92);
+    part(0xc4cbcd,2.84,1.15,-1.18,.05,.18,.04,batch.metal);
+    part(0x454f55,0,2.78,3.02,.75,.12,.18);
+    part(0xe3dfcb,0,2.75,3.13,.59,.045,.05);
+    part(0x9da5a6,-1.2,6.48,-.8,1.2,.55,1);
+    for(let vent=0;vent<7;vent++)part(0x56636a,-1.2,6.3+vent*.055,-.285,1.04,.025,.025);
+    const plate=new T.Mesh(new T.PlaneGeometry(3.8,.55),lettering(T,'GARAGE '+String(garageNumber).padStart(2,'0'),{width:512,height:80,background:'#152530',accent:'#e63b51'}));
+    plate.position.set(x+Math.sin(yaw)*2.94,3.7,z+Math.cos(yaw)*2.94);plate.rotation.y=yaw;group.add(plate);
+    if(garageNumber===1){
+      part(0xc4cbd0,0,8,0,3.5,3.6,3.5);
+      for(const face of [-1,1])part(0x234454,0,8.5,face*1.79,3.25,1.8,.08);
+      part(0x263642,0,10,0,4.1,.25,4.1);
     }
     equipment.box(0x555b5c,x-.85,.76,z,1.80,.14,.73,yaw);
     equipment.box(0x586778,x+.87,.36,z+.90,.85,.72,.55,yaw);
@@ -352,6 +388,34 @@ export function buildYeonggwangScenery({T,group,course,batch,makeBatch,aggregate
     batch.box(color,px,.40,pz,.35,.29,span+.025,yaw);
     batch.box(0x2d3331,px,.04,pz,.54,.08,span+.025,yaw);
   }
+  // Distant urban circuit backdrop: the timed road remains untouched; only the horizon is dressed.
+  const skyline=[[-145,-58,16,8,18],[-123,-49,22,10,25],[-97,-43,13,7,14],[-70,-38,26,9,31],
+    [82,-44,18,8,21],[108,-51,25,10,28],[140,-46,15,8,17],[168,-63,30,12,34]];
+  const facadeColors=[0xb8b2a7,0xc6c0b7,0xa59f96,0xd0c9bd,0x9eaaa8];
+  for(const [x,z,w,d,h] of skyline){
+    const base=yeonggwangElevation(x,z);
+    if(blocked(x,z,w,d,0,base,base+h))continue;
+    batch.box(facadeColors[Math.abs(Math.round(x))%facadeColors.length],x,base+h/2,z,w,h,d);
+    batch.box(0x6e7477,x,base+h+.12,z,w+.24,.24,d+.24);
+    for(let floor=0;floor<Math.floor(h/3);floor++)for(let bay=0;bay<Math.max(2,Math.floor(w/4));bay++){
+      const wx=x-w/2+1.2+bay*3.5;
+      batch.box(floor%3===0?0x263e4c:0x53646a,wx,base+1.15+floor*3,z-d/2-.035,.75,1.25,.04);
+    }
+  }
+  // Green hillside layers behind the temporary grandstand soften the building silhouette.
+  for(const [x,z,scale] of [[-170,-105,1.25],[-105,-118,1.05],[-35,-128,.8],[70,-120,1.15],[155,-132,1.35]]){
+    const hill=new T.Mesh(new T.SphereGeometry(1,18,8),new T.MeshStandardMaterial({color:0x63765f,roughness:1}));
+    hill.position.set(x,yeonggwangElevation(x,z)+scale*2.1,z);hill.scale.set(32*scale,9*scale,18*scale);group.add(hill);
+    details.push({mesh:hill,far:hill,x,z,radius:260});
+  }
+  // Street lamps and overhead utility lines make the venue read as a real city circuit.
+  for(let i=0;i<14;i++){
+    const x=-155+i*24,z=-31-(i%3)*4,base=yeonggwangElevation(x,z);
+    if(blocked(x,z,.7,.7,0,base,base+8))continue;
+    batch.tube(0x4d5960,x,base+3.2,z,x,base+6.4,z,.055,batch.metal);
+    batch.tube(0x4d5960,x,base+6.4,z,x+1.3,base+6.4,z,.04,batch.metal);
+    batch.box(0xe7d6a4,x+.85,base+6.35,z,.34,.10,.10);
+  }
   const skidMaterial=new T.MeshStandardMaterial({color:0x242726,transparent:true,opacity:.25,
     side:T.DoubleSide,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1});
   const skidVerts=[],skidUV=[],skidIndices=[];
@@ -392,6 +456,101 @@ export function buildYeonggwangScenery({T,group,course,batch,makeBatch,aggregate
     batch.box(0xbfc7c8,x,2.09,z,.055,4.18,.055);
     batch.box(i%2?0xe8eded:0x2b64a2,x+.34,3.61,z,.66,1.08,.045);
   }
+  // Formula-style venue dressing only. Road samples, gates, rails and physics remain unchanged.
+  const center=course.points.reduce((v,p)=>({x:v.x+p.x/course.points.length,z:v.z+p.z/course.points.length}),{x:0,z:0});
+  for(let station=0;station<12;station++){
+    const p=course.points[Math.floor((station+.25)*course.points.length/12)];
+    const side=(p.x-center.x)*p.dz-(p.z-center.z)*p.dx>=0?1:-1;
+    const yaw=Math.atan2(p.dx,p.dz),across=(p.halfWidth??course.width/2)+22;
+    const x=p.x+p.dz*side*across,z=p.z-p.dx*side*across;
+    const base=yeonggwangElevation(x,z);
+    if(blocked(x,z,13,28,yaw,base,base+10)||occupied.some(([ox,oz,rx,rz])=>Math.hypot(x-ox,z-oz)<Math.max(rx,rz)+17))continue;
+    occupied.push([x,z,17,17]);
+    const place=(color,a,h,b,w,height,depth)=>batch.box(color,x+p.dz*a+p.dx*b,base+h,z-p.dx*a+p.dz*b,w,height,depth,yaw);
+    if(station%3!==0){
+      // Tiered seats, cantilever roof and open support columns, facing the track.
+      for(let tier=0;tier<7;tier++){
+        place(0x89959a,side*tier*1.05,.35+tier*.62,0,1.1,.35,26);
+        for(let seat=0;seat<24;seat++){
+          if((seat+tier*7+station)%13===0)continue;
+          const color=[0xb83242,0x2d7097,0xe6c257,0xd7d7d1,0x476f52][(seat*3+tier+station)%5];
+          place(color,side*tier*1.05,.90+tier*.62,-11.5+seat,.46,.53,.44);
+          place(0xd1aa87,side*tier*1.05,1.27+tier*.62,-11.5+seat,.27,.27,.25);
+        }
+      }
+      for(const b of [-12,0,12])place(0x394954,side*6,3.7,b,.2,7.4,.2);
+      place(station%2?0x364957:0xb83342,side*2.5,8.1,0,11,.22,28);
+      place(0xe3e5e0,side*2.5,7.84,-13.9,11,.17,.12);
+      for(const b of [-12,12])place(0x9ba7aa,-side*6,1.45,b,.10,2.9,.10);
+      // A raised race-video board anchors each spectator cluster from a distance.
+      const screen=new T.Mesh(new T.PlaneGeometry(5.8,3.3),lettering(T,'SCUD  LIVE  /  05',
+        {width:512,height:256,background:'#172330',accent:'#bf3346'}));
+      screen.position.set(x+p.dz*side*8,base+9.8,z-p.dx*side*8);
+      screen.rotation.y=yaw-side*Math.PI/2;group.add(screen);
+      for(const b of [-2.4,2.4])place(0x56646a,side*8,5.1,b,.16,10.2,.16);
+    }else{
+      // Hospitality / team suites with dark glazing and a continuous red fascia.
+      place(0xbcc4cb,0,2.6,0,9,5.2,23);
+      place(0x293e4d,-side*4.55,3.6,0,.06,1.8,21);
+      place(0xaf293c,-side*4.6,2.3,0,.08,.35,23);
+      place(0x253542,0,5.35,0,10,.22,24);
+      for(let bay=-9;bay<=9;bay+=3)place(0x586874,-side*4.56,1,bay,.08,1.8,2.5);
+    }
+    const ad=new T.Mesh(new T.PlaneGeometry(18,1.2),lettering(T,'SCUD  /  RACING EXPERIENCE',{width:1024,height:96,background:'#172630',accent:'#e2354d'}));
+    ad.position.set(x-p.dz*side*7,base+1.5,z+p.dx*side*7);ad.rotation.y=yaw-side*Math.PI/2;group.add(ad);
+    for(const b of [-12,12]){
+      place(0x65727c,-side*7,5,b,.14,10,.14);
+      place(0xd4dce0,-side*7,10,b,1.5,.35,.5);
+    }
+  }
+  // Track operations fill the open infield without introducing another team identity.
+  const openSites=[[-34,48,1.0],[-58,74,-.2],[72,62,.35],[91,102,-.15],[38,-36,.1]];
+  let postNo=0;
+  for(const [u,v,yaw] of openSites){
+    const [x,z]=yeonggwangPoint([u+636,v+610]),base=yeonggwangElevation(x,z);
+    if(blocked(x,z,9,11,yaw,base,base+4))continue;
+    occupied.push([x,z,7,8]);postNo++;
+    const local=(a,b)=>[x+Math.cos(yaw)*a+Math.sin(yaw)*b,z-Math.sin(yaw)*a+Math.cos(yaw)*b];
+    const add=(color,a,y,b,w,h,d,mat)=>{const [px,pz]=local(a,b);return batch.box(color,px,base+y,pz,w,h,d,yaw,mat);};
+    // Low service shed with roof overhang, roll-up door and side ventilation.
+    add(0xb8b8ae,0,1.4,0,8,2.8,6,facadeMaterial);add(0x333f46,0,.95,3.05,3.2,1.75,.09,glazingMaterial);
+    add(0x9d343f,0,2.92,0,8,.18,6,batch.metal);add(0x5d696f,0,3.1,0,8,.16,6,batch.metal);
+    add(0x283640,0,1.1,3.12,2.2,2.05,.12,batch.metal);
+    for(const b of [-2.3,-1.3,-.3,.7,1.7])add(0xc2c8c7,0,1.15,b,.045,1.9,.03,batch.metal);
+    const shedPlate=new T.Mesh(new T.PlaneGeometry(2.7,.4),lettering(T,'SERVICE '+String(postNo).padStart(2,'0'),{width:512,height:64,background:'#263842',accent:'#e13b4e'}));
+    const [sx,sz]=local(0,3.14);shedPlate.position.set(sx,base+2.35,sz);shedPlate.rotation.y=yaw;group.add(shedPlate);
+    // Marshal post, stacked tyre protection and a small event flag.
+    add(0x69777c,-4,1.1,0,.12,2.2,.12,batch.metal);add(0xd7d9d4,-4,2.25,0,.7,.55,.08);
+    for(let i=0;i<5;i++)add(0x22262a,3.9,.34+i*.27,2.3,.68,.22,.68);
+    add(0xe3d8bf,3.9,2.35,2.3,.06,2.1,.06,batch.metal);
+    add(0xe33b4d,3.9,3.1,2.3,1.15,.62,.035);
+    add(0xf3eee0,3.9,3.1,1.9,.72,.62,.035);
+    for(const b of [-3.5,3.5]){add(0x7d8a91,b,.9,-2.8,.09,1.8,.09,batch.metal);add(0xb9c0c2,b,1.75,-2.8,7.2,.08,.08,batch.metal);}
+  }
+  // Small original paddock offices and support halls fill the open perimeter.
+  // Each footprint is checked against the road and existing venue structures.
+  const venueCenter=course.points.reduce((v,p)=>({x:v.x+p.x/course.points.length,z:v.z+p.z/course.points.length}),{x:0,z:0});
+  for(let i=0;i<18;i++){
+    const p=course.points[Math.floor((i+.35)*course.points.length/18)];
+    const side=(p.x-venueCenter.x)*p.dz-(p.z-venueCenter.z)*p.dx>=0?1:-1;
+    const yaw=Math.atan2(p.dx,p.dz),distance=(p.halfWidth??course.width/2)+52+(i%3)*8;
+    const x=p.x+p.dz*side*distance,z=p.z-p.dx*side*distance;
+    const base=yeonggwangElevation(x,z),w=i%3===0?18:12,d=i%3===0?12:9,h=i%4===0?8:5.5;
+    if(blocked(x,z,w+4,d+4,yaw,base,base+h+1)||occupied.some(([ox,oz,rx,rz])=>Math.hypot(x-ox,z-oz)<Math.max(rx,rz)+20))continue;
+    occupied.push([x,z,Math.hypot(w,d)/2+2,Math.hypot(w,d)/2+2]);
+    const local=(a,b,y,color,ww,hh,dd)=>batch.box(color,x+Math.cos(yaw)*a+Math.sin(yaw)*b,base+y,z-Math.sin(yaw)*a+Math.cos(yaw)*b,ww,hh,dd,yaw);
+    local(0,0,h/2,0xc3c9c7,w,h,d);
+    local(0,0,h+.18,0x34444e,w+.9,.36,d+.9);
+    local(0,d/2+.07,h*.42,0x243b48,w*.82,h*.56,.12);
+    for(let col=1;col<5;col++)local(-w/2+w*col/5,d/2+.16,h*.42,0xa7b5b9,.09,h*.6,.12);
+    local(0,d/2+.23,h*.76,0xb73547,w*.86,.16,.22);
+    for(const a of [-w/2+.65,w/2-.65])local(a,d/2+.48,h/2,0x5b6d75,.13,h,.13);
+    local(0,-d/2-.2,h*.38,0x697c83,w*.58,h*.37,.14);
+    if(i%3===0){
+      local(-w*.24,0,h+1.02,0x3b4f57,2.2,1.75,2.2);
+      local(-w*.24,0,h+2.0,0xa7b2b3,2.55,.18,2.55);
+    }
+  }
   return {apron,occupied,details};
 }
 
@@ -422,7 +581,9 @@ export function yeonggwangElevation(x,z){
 
 export function yeonggwangWoodland(x,z){
   if(Math.abs(x)>518||Math.abs(z)>518)return false;
+  // Keep the track clear, but fill the outer hills with overlapping woodland bands.
   const forestSide=x<-153&&(z<-16||x<-240)||x<-92&&z<-101;
-  const scatteredTrees=z<-48&&(Math.sin(z*.11+x*.04)>.57);
-  return forestSide||scatteredTrees;
+  const valley=(z<-48||x>150)&&Math.sin(z*.047+x*.031)>.18;
+  const ridge=Math.sin(x*.021-z*.017)>.42&&Math.abs(x)>175;
+  return forestSide||valley||ridge;
 }

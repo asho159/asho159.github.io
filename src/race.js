@@ -275,7 +275,7 @@ export function createRace(T,scene,car,ranking) {
   }
   function restartLap(){
     if(!active)return false;
-    Object.assign(state,{pit:false,pitLimiter:false,pitReady:false,pitApproach:false,finishedSplits:null,progress:0});
+    Object.assign(state,{pit:false,pitLimiter:false,pitReady:false,pitApproach:false,serviceRemaining:0,finishedSplits:null,progress:0});
     state.penaltyUntil=0;pitTimed=false;pitSegment=0;moving=false;
     clearLap(null);place();
     return true;
@@ -340,7 +340,7 @@ export function createRace(T,scene,car,ranking) {
         if(!entryGate&&!reachedLane)return result;
       }
 
-      state.servicedThisVisit=false;state.pit=true;state.pitLap=true;sectorInvalid=true;
+      state.servicedThisVisit=false;state.serviceRemaining=0;state.pit=true;state.pitLap=true;sectorInvalid=true;
       pitTimed=!lane.bypassesControl&&hit.index>lane.timing.index;
       state.lapKind=pitTimed?'OUT LAP':'IN LAP';
       state.pitLimiter=lane.entryAtSpeedLine||hit.index>=lane.speedStart.index&&hit.index<lane.speedEnd.index;
@@ -397,6 +397,7 @@ export function createRace(T,scene,car,ranking) {
       velocity=0;
       if(serviceScudAtBox(state,environment.state,true)){
         setup=state.setup;compoundName=state.compound;
+        state.serviceRemaining=8.5;
         state.raceTime=scoredTime(state,state.sessionTime);
       }
     }
@@ -404,6 +405,8 @@ export function createRace(T,scene,car,ranking) {
   }
   function drive(dt,input) {
     state.sessionTime+=dt;
+    const serviceHold=state.serviceRemaining>0;
+    if(serviceHold)state.serviceRemaining=Math.max(0,state.serviceRemaining-dt);
     environment.update(dt);
     const lane=state.pit?course.pitLane:null;
     const point=lane?lane.points[pitSegment]:points[closest];
@@ -453,12 +456,12 @@ export function createRace(T,scene,car,ranking) {
       force=Math.sign(force)*Math.max(0,Math.abs(force)-standstillResistance);
     }
 
-    if(state.pitReady&&!throttle&&!brake)force=0;
+    if(serviceHold||state.pitReady&&!throttle&&!brake)force=0;
     if(state.pitLimiter){
       const limit=state.pitLimit/3.6;
       force=Math.min(force,mass*Math.max(-6.2,2.3*(limit-velocity)));
     }
-    velocity=Math.max(state.pit?0:-3,velocity+force/mass*dt);
+    velocity=serviceHold?0:Math.max(state.pit?0:-3,velocity+force/mass*dt);
     if(oldVelocity>0&&velocity<0)velocity=0;
     if(oldVelocity<0&&velocity>0&&!throttle)velocity=0;
     if(throttle||velocity>0)moving=true;
@@ -551,7 +554,8 @@ export function createRace(T,scene,car,ranking) {
         clearLap(null);
       }
     }else if(moving){
-      if(!elapsed)run=ranking?.start(state.driverKg);
+      // Server replay currently validates only the Yeonggwang course.
+      if(!elapsed&&course.trackId==='track07-yeonggwang-2026')run=ranking?.start(state.driverKg);
       if(run&&run.trace.length<=144000)run.trace.push(dt,car.position.x,car.position.z,heading);
       if(hits){
         state.penalty+=5*hits;

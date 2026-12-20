@@ -72,7 +72,7 @@ if(!html.includes(bundle)||!html.includes(css))throw Error('Invalid game entry')
 await writeFile('out/index.html',html);
 await copyFile('node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2','out/archivo.woff2');
 for(const path of ['car-assets/reference.jpg',...['scud-symbol.png','scud-icon.webp','scud-wordmark.png',
-  'aggregate.jpg','concrete.webp','fence.png','foliage.webp','gravel.webp','rubber.webp','verge.jpg'].map(s=>'track-assets/'+s)]){
+  'pit-asphalt.jpg','aggregate.jpg','concrete.webp','fence.png','foliage.webp','gravel.webp','rubber.webp','verge.jpg'].map(s=>'track-assets/'+s)]){
   await mkdir(dirname('out/'+path),{recursive:true});
   await copyFile('src/'+path,'out/'+path);
 }

@@ -8,9 +8,10 @@ import {MONZA} from './monza.js';
 import {SPA_FRANCORCHAMPS} from './spa-francorchamps.js';
 import {YEONGGWANG} from './yeonggwang.js?v=47';
 import {RED_BULL_RING} from './red-bull-ring.js';
+import {HARBOR_SPRINT,RIDGE_FLOW} from './scud-originals.js';
 
 export function createCourses(T, selectedIds = null) {
-  const tracks=typeof __YG_BUILD__!=='undefined'?[YEONGGWANG]:[YEONGGWANG, TEST_CIRCUIT, SCUD_FLOW, MONZA, SPA_FRANCORCHAMPS, RED_BULL_RING, CANAL_DISTRICT, ...WORLD_CIRCUITS];
+  const tracks=typeof __YG_BUILD__!=='undefined'?[YEONGGWANG,HARBOR_SPRINT,RIDGE_FLOW]:[YEONGGWANG,HARBOR_SPRINT,RIDGE_FLOW,TEST_CIRCUIT,SCUD_FLOW,MONZA,SPA_FRANCORCHAMPS,RED_BULL_RING,CANAL_DISTRICT,...WORLD_CIRCUITS];
   return tracks.filter(track => track.available && (!selectedIds || selectedIds.includes(track.trackId))).map(track => {
     const controls = track.controlPoints.map(([x, z, y=0]) => new T.Vector3(x, track.stationHeight?0:y, z));
     const curve = new T.CatmullRomCurve3(controls, true);

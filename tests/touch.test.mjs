@@ -6,7 +6,7 @@ import {createCourses} from '../src/tracks/registry.js';
 import * as T from '../src/three.module.js';
 
 function pad(size){
-  const fields={'gas-mode':{value:'DRAG'},'brake-mode':{value:'DRAG'},'steer-mode':{value:'BUTTON'},'steer-gain':{value:'100'},'gain-label':{}};
+  const fields={'gas-mode':{value:'DRAG'},'brake-mode':{value:'DRAG'},'steer-mode':{value:'BUTTON'}};
   const buttons=Object.fromEntries(['left','right','drag','wheel','brake','gas'].map(key=>[key,{
     dataset:{key},setAttribute(){},style:{setProperty(){}},classList:{toggle(){}},output:{},
     querySelector(){return this.output;},setPointerCapture(id){this.capture=id;},
@@ -52,11 +52,11 @@ test('steering preferences survive reload',t=>{
   let stored;
   globalThis.localStorage={getItem:()=>stored,setItem:(_,v)=>stored=v};
   t.after(()=>delete globalThis.localStorage);
-  const {select,fields}=pad(110);
-  fields['steer-gain'].value='135';select('DRAG');
+  const {select}=pad(110);
+  select('DRAG');
   const next=pad(110);
   assert.equal(next.fields['steer-mode'].value,'DRAG');
-  assert.equal(next.fields['gain-label'].textContent,'135%');
+  assert.equal(JSON.parse(stored).gain,undefined);
 });
 test('shared input drives a manual Grand Prix car alongside AI',()=>{
   const {controls,fire,select}=pad(100);

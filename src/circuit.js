@@ -617,6 +617,72 @@ function pitFacilities(T,group,batch,course,asphalt,roadSurface,relief,railMetal
         light.position.set(x,1.82,z);group.add(light);group.userData.pitSignal=light;
       }
     }
+    // SCUD service bay is attached to the actual stop box, outside the pit road.
+    // The racing road, pit spline and timing gates remain untouched.
+    const garageOffset=side*(width/2+5.6),garageYaw=Math.atan2(box.dx,box.dz);
+    const garageAt=(across,along)=>[
+      box.x+box.dz*(garageOffset+across)+box.dx*along,
+      box.z-box.dx*(garageOffset+across)+box.dz*along,
+    ];
+    const garagePart=(color,across,along,height,w,h,d)=>{
+      const [x,z]=garageAt(across,along);
+      batch.box(color,x,(box.y??0)+height,z,w,h,d,garageYaw);
+    };
+    garagePart(0x333d46,0,0,.10,8.5,.20,12);
+    garagePart(0xd3d8d7,side*3.8,0,2.4,.22,4.8,12);
+    for(const along of [-5.8,5.8]){
+      garagePart(0xb9c1c4,0,along,2.35,8.4,4.7,.24);
+      garagePart(0x283843,-side*3.8,along,2.35,.22,4.7,.35);
+    }
+    garagePart(0x293741,0,0,4.85,9.3,.32,12.7);
+    garagePart(0xc22d41,-side*3.9,0,4.25,.22,.48,12.4);
+    // Open service frontage with visible cabinets, tools and tyre rack.
+    for(const along of [-5.7,5.7])garagePart(0x59666e,-side*3.8,along,2.1,.24,4.2,.30);
+    for(const along of [-3.4,0,3.4]){
+      garagePart(0x9d2334,side*2.85,along,.75,1.1,1.5,1.8);
+      for(const h of [.42,.77,1.12])garagePart(0xb4bec3,side*2.22,along,h,.06,.05,1.2);
+    }
+    for(const along of [-4.5,-3.3,-2.1])for(const level of [0,1]){
+      garagePart(0x202327,side*1.45,along,.41+level*.53,.48,.42,.8);
+    }
+    const garageSign=new T.Mesh(new T.PlaneGeometry(10.5,1.2),
+      lettering(T,'SCUD  MOTORSPORT  /  GARAGE 05',{width:1024,height:128,background:'#18242d',accent:'#c83248'}));
+    const [signX,signZ]=garageAt(-side*4.05,0);
+    garageSign.position.set(signX,(box.y??0)+3.55,signZ);
+    garageSign.rotation.y=garageYaw-side*Math.PI/2;
+    group.add(garageSign);
+    // Two adjoining service bays make this a paddock building rather than a lone shed.
+    for(const along of [12,24]){
+      garagePart(0xd0d5d3,0,along,2.35,8.5,4.7,11.7);
+      garagePart(0x303b44,0,along,4.84,9.3,.32,12.2);
+      garagePart(0xb83245,-side*4.03,along,4.2,.23,.45,12.1);
+      garagePart(0x1f2d38,-side*4.28,along,2.25,.15,3.0,9.4);
+      for(let slat=0;slat<11;slat++)garagePart(slat%2?0x5c6a72:0x687781,
+        -side*4.40,along,.86+slat*.26,.055,.11,9.2);
+      const number=along===12?'06':'07';
+      const plate=new T.Mesh(new T.PlaneGeometry(6.4,.75),
+        lettering(T,'SCUD  /  GARAGE '+number,{width:512,height:80,background:'#1b2832',accent:'#c83248'}));
+      const [px,pz]=garageAt(-side*4.52,along);
+      plate.position.set(px,(box.y??0)+3.79,pz);
+      plate.rotation.y=garageYaw-side*Math.PI/2;
+      group.add(plate);
+    }
+    // Paved support court directly behind the SCUD garage row, with marked
+    // parking and service vehicles. It sits on the non-racing side of the bay.
+    garagePart(0x656c70,side*16.4,12,.015,14,.03,32);
+    for(const lane of [-4,4])for(let along=-1;along<=25;along+=5.4){
+      garagePart(0xe2e4df,side*16.4+lane-1.25,along,.043,.065,.018,4.5);
+      if((Math.round(along)+lane)%4===0)continue;
+      const color=[0xe3e5e2,0x9eacb5,0x253b49,0xc9bdb0,0xbe303f][(Math.round(along/5.4)+lane+20)%5];
+      garagePart(color,side*16.4+lane,along,.43,1.65,.64,3.55);
+      garagePart(0x34454e,side*16.4+lane,along,.83,1.42,.30,2.05);
+      for(const axle of [-1.14,1.14])for(const wheelSide of [-.78,.78]){
+        garagePart(0x25292c,side*16.4+lane+wheelSide,along+axle,.29,.20,.56,.40);
+      }
+    }
+    for(const along of [-5.5,29.5])for(const lateral of [-7.4,7.4]){
+      garagePart(0x879498,side*16.4+lateral,along,1.1,.08,2.2,.08);
+    }
     return;
   }
   if(tunnel)tunnelShell(T,group,batch,points,...tunnel,width,3.5,lit,castShadow);
@@ -1161,6 +1227,103 @@ export function buildCircuit(T,course,{night=false,wet=false,gpu=false,season='s
     occupied.push(...scenery.occupied);
     facilityDetails=scenery.details;
   }
+  // A consistent race-day spectator corridor on every selectable circuit.
+  // All coordinates are derived from the sampled road tangent, never world axes.
+  if(!yeonggwang){
+  const crowd=[0xc8433d,0x3279a7,0xe7c35a,0xe4e2d4,0x65904d,0x333f57];
+  const stage=(fraction,side)=>{
+    const q=p[Math.floor(fraction*n)],yaw=Math.atan2(q.dx,q.dz),base=q.y??0;
+    const at=(across,along)=>[q.x+q.dz*across+q.dx*along,q.z-q.dx*across+q.dz*along];
+    const box=(color,across,along,up,w,h,d)=>{
+      const [x,z]=at(across,along);batch.box(color,x,base+up,z,w,h,d,yaw);
+    };
+    const tube=(color,a,b,r)=>{
+      const [ax,az]=at(a[0],a[1]),[bx,bz]=at(b[0],b[1]);
+      batch.tube(color,ax,base+a[2],az,bx,base+b[2],bz,r);
+    };
+    return {q,yaw,base,at,box,tube,side};
+  };
+  const stands=[[.04,-1,28],[.16,1,42],[.25,1,35],[.40,-1,30],[.60,-1,40],[.75,1,32],[.89,-1,26]];
+  for(const [fraction,side,length] of stands){
+    const {box,tube}=stage(fraction,side),center=side*(half+28);
+    box(0x616b70,center,0,1.35,16,2.7,length);
+    for(let row=0;row<7;row++){
+      const lane=center-side*(6.8-row*2.05),height=2.7+row*.72;
+      box(0xb9bdb8,lane,0,height-.22,2.1,.28,length);
+      for(let meter=-length/2+1;meter<length/2-1;meter+=1.35){
+        const index=Math.floor((meter+length/2)*7+row*13);
+        if(index%11===0)continue;
+        const color=crowd[index%crowd.length];
+        box(color,lane,meter,height+.29,.53,.72,.48);
+        box(0xd6b195,lane,meter,height+.78,.29,.29,.28);
+      }
+    }
+    for(const across of [center-side*8,center+side*8])for(const along of [-length/2,length/2]){
+      tube(0x545f66,[across,along,.1],[across,along,7.8],.08);
+    }
+    box(0x343d43,center,0,8.15,18,.28,length+1);
+    for(let meter=-length/2;meter<=length/2;meter+=3.5){
+      tube(0x6d777b,[center-side*9,meter,1.2],[center-side*9,meter,4],.04);
+    }
+    // Small team tents and flagpoles behind the grandstand.
+    for(let tent=-1;tent<=1;tent++){
+      box(tent===0?0xb83840:0xd8dddb,center+side*16,tent*10,2.65,7,.26,7);
+      for(const edge of [-3.1,3.1])for(const depth of [-3.1,3.1]){
+        tube(0x858c8a,[center+side*16+edge,tent*10+depth,.1],[center+side*16+edge,tent*10+depth,2.65],.055);
+      }
+    }
+    for(const meter of [-length/3,0,length/3]){
+      tube(0x9da5a6,[center,meter,8.2],[center,meter,12.4],.055);
+      box(meter===0?0xc33940:0xe7e7e1,center,meter+.55,11.8,.07,.78,1.1);
+    }
+  }
+  // Mesh safety fence and sponsor barrier follow the same featured straight.
+  const spectatorFencePanel=new T.PlaneGeometry(2.5,3.5);
+  for(let i=0;i<72;i++){
+    const fraction=.10+i*2.3/course.length;
+    const {box,tube,side}=stage(fraction,1),edge=side*(half+7.4);
+    box(i%6<2?0xb43742:i%6<4?0xe8e8e3:0x343a40,edge,0,.55,.7,1.1,2.3);
+    {
+      tube(0x9da7a7,[edge+side*.3,0,.05],[edge+side*.3,0,4.3],.045);
+      tube(0x9da7a7,[edge+side*.3,0,4.3],[edge+side*.95,0,4.8],.04);
+      const [fx,fz]=stage(fraction,1).at(edge+side*.3,1.1);
+      const mesh=new T.Mesh(spectatorFencePanel,meshFence);
+      mesh.position.set(fx,(stage(fraction,1).base)+2,fz);
+      mesh.rotation.y=stage(fraction,1).yaw+Math.PI/2;
+      group.add(mesh);
+    }
+  }
+  const safetyTire=new T.TorusGeometry(.42,.16,5,9);
+  const safetyTireMaterial=new T.MeshStandardMaterial({color:0x24272a,roughness:1});
+  for(let i=0;i<24;i++){
+    const {box,at,base}=stage(.44+i*.0018,-1),edge=-(half+8);
+    const [tx,tz]=at(edge,0);
+    for(let level=0;level<2;level++){
+      const tire=new T.Mesh(safetyTire,safetyTireMaterial);
+      tire.rotation.x=Math.PI/2;tire.position.set(tx,base+.38+level*.55,tz);group.add(tire);
+    }
+    if(i%4===0)box(0xe4e4df,edge-1,0,.6,.3,1.2,2.1);
+  }
+  // Pedestrian bridge, video board and staffed marshal post at the grandstand exit.
+  {
+    const {box,tube,at,base,yaw}=stage(.32,1);
+    box(0x424d52,0,0,6.5,half*2+24,.5,3.3);
+    for(const side of [-1,1]){
+      tube(0x6f7c80,[side*(half+10),0,.1],[side*(half+10),0,6.5],.14);
+      box(0x7d8586,side*(half+10),0,7.45,.14,1.4,3.3);
+    }
+    const sign=lettering(T,'SCUD  MOTORSPORT  /  TIME ATTACK',{width:1024,height:128,background:'#25303b',accent:'#bd3441'});
+    const [sx,sz]=at(0,-1.8),board=new T.Mesh(new T.PlaneGeometry(half*2+20,2.2),sign);
+    board.position.set(sx,base+7.5,sz);board.rotation.y=yaw+Math.PI;group.add(board);
+    box(0x45525c,half+18,-13,3.7,2.7,7.4,2.7);
+    const screen=lettering(T,'SCUD  LIVE  /  05',{width:512,height:256,background:'#151c24',accent:'#ca3444'});
+    const [vx,vz]=at(half+18,-14.5),display=new T.Mesh(new T.PlaneGeometry(6,3),screen);
+    display.position.set(vx,base+9,vz);display.rotation.y=yaw+Math.PI;group.add(display);
+    box(0xd0d5d2,-half-13,11,2.2,3.5,.22,3.5);
+    box(0xa35430,-half-13,11,1.1,3.2,2.2,3.2);
+    for(const edge of [-1.5,1.5])tube(0x677278,[-half-13+edge,11,0],[-half-13+edge,11,2.4],.06);
+  }
+  }
   group.userData.trackDetails=[...facilityDetails,...buildVegetation({T,root:group,course,atlas:map('foliage.webp'),
     relief:relief??park??(yeonggwang?{elevation:yeonggwangElevation}:null),season,occupied,gpu,forest:yeonggwang||grandPrix&&quality>=1&&!world?.desert&&!world?.street,barrier:park?monzaBarrier:null,woodland:spielberg?spielbergWoodland:yeonggwang?yeonggwangWoodland:null})];
   if(!grandPrix&&!canal&&!yeonggwang){
@@ -1226,7 +1389,7 @@ export function buildCircuit(T,course,{night=false,wet=false,gpu=false,season='s
     const dx=Math.sin(slot.heading),dz=Math.cos(slot.heading);
     const paint=(across,along,w,d)=>batch.box(0xece9da,
       slot.x+dz*across+dx*along,slot.y+.018,slot.z-dx*across+dz*along,w,.012,d,slot.heading);
-    const direction=yeonggwang?1:-1;
+    const direction=yeonggwang?-1:1;
     paint(0,direction*1.6,2.2,.10);
     for(const side of [-1,1])paint(side*1.05,direction*1.0,.10,1.2);
   }

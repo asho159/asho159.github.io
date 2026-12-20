@@ -10,14 +10,13 @@
 </head>
 <body>
 <header class="top">
-  <div class="identity"><img class="wordmark" src="track-assets/scud-wordmark.png" alt="SCUD"><span class="lab">YEONGGWANG · TIME ATTACK</span></div>
+  <div class="identity"><img class="wordmark" src="track-assets/scud-wordmark.png" alt="SCUD"><span class="lab">YEONGGWANG · TIME ATTACK</span><div class="model-title"><span class="model-name">GCS-30</span></div></div>
   <nav aria-label="타임 어택 메뉴"><button id="inspect" class="selected" aria-pressed="true">차량 뷰어</button><button id="run" aria-pressed="false" aria-haspopup="dialog">타임 어택</button><button id="multi-nav" aria-haspopup="dialog">멀티플레이</button><button id="rank-nav" aria-haspopup="dialog">온라인 랭킹</button></nav>
 </header>
 <main id="workspace">
   <div id="stage">
     <canvas id="view" aria-label="GCS-30 3D 차량. 드래그하면 회전합니다."></canvas>
     <canvas id="rain" aria-hidden="true" hidden></canvas>
-    <div class="model-title"><img src="track-assets/scud-symbol.png" alt="SCUD Motorsport"><h1>GCS-30</h1></div>
     <canvas id="axis" width="144" height="144" aria-hidden="true"></canvas>
     <a id="monaco-credits" hidden href="tracks/MONACO-SOURCES.txt" target="_blank" rel="noopener">© OpenStreetMap · Copernicus DEM</a>
     <div id="hud" hidden>
@@ -135,10 +134,10 @@
     </div>
   </div>
   <div id="viewbar">
-    <div class="views" role="group" aria-label="차량 시점">
-      <button data-v="iso" class="active">사선</button><button data-v="front">앞</button><button data-v="rear">뒤</button><button data-v="left">좌</button><button data-v="right">우</button><button data-v="top">위</button><button data-v="cockpit">운전석</button>
-    </div>
-      <div class="options"><button id="occupant" aria-pressed="true" title="드라이버 표시 전환">드라이버</button><button id="livery-open" type="button">커버 디자인</button></div>
+      <div class="pit-music"><span class="pit-music-label">SCUD RADIO <small>ORIGINAL PIT-LANE LOOP</small></span><button id="pit-music-toggle" type="button" aria-pressed="false">▶  음악 재생</button></div>
+      <div class="options"><button id="occupant" aria-pressed="true" title="드라이버 표시 전환">드라이버</button></div>
+      <span id="service-status" role="status" hidden>차고 · 점검 대기</span>
+      <div class="options"><button id="garage-service" type="button">차량 점검</button><button id="tv-mute" type="button" aria-pressed="true">TV 소리 켜기</button><label>TV 볼륨 <input id="tv-volume" type="range" min="0" max="100" value="40" aria-label="TV 볼륨"></label></div>
   </div>
   <aside id="spec">
     <div class="panel-start"><h2>차량 정보</h2><span class="number" aria-label="차량 번호 05">05</span></div>
@@ -151,22 +150,12 @@
   </aside>
   <button id="info-toggle" aria-label="차량 정보 열기" aria-expanded="false">차량 정보</button>
 </main>
-<dialog id="livery-dialog" aria-labelledby="livery-title">
-  <h2 id="livery-title">앞쪽 커버 디자인</h2>
-  <p>커버의 기본색과 문구를 정해 3D 차량에 적용합니다.</p>
-  <label>배경색 <input id="livery-bg" type="color" value="#182126"></label>
-  <label>문구 <input id="livery-text" type="text" maxlength="24" value="SCUD" placeholder="커버에 넣을 문구"></label>
-  <label>문구색 <input id="livery-ink" type="color" value="#f4f1e8"></label>
-  <div class="livery-draw"><canvas id="livery-canvas" width="640" height="360"></canvas><div class="livery-tools"><button type="button" data-draw="brush">브러시</button><input id="livery-image" type="file" accept="image/png,image/jpeg,image/webp" aria-label="커버 이미지 선택"><button type="button" data-draw="rect">사각형</button><button type="button" data-draw="circle">원</button><input id="draw-color" type="color" value="#e43b4f" aria-label="그리기 색상"><button id="draw-clear" type="button">그림 지우기</button></div></div>
-  <div class="livery-actions"><button id="livery-reset" type="button">초기화</button><button id="livery-apply" type="button">적용</button><button id="livery-close" type="button">닫기</button></div>
-</dialog>
 <dialog id="multi-dialog" aria-labelledby="multi-title">
-  <h2 id="multi-title">멀티플레이 로비</h2><p class="multi-note">현재는 같은 브라우저 탭 간 로컬 테스트입니다. 실제 온라인 8인 서버는 다음 단계에서 연결합니다.</p>
-  <label>닉네임 <input id="multi-name" maxlength="14" value="PLAYER"></label>
-  <label>방 코드 <input id="multi-room" maxlength="6" placeholder="예: A7K2Q"></label>
-  <div class="multi-actions"><button id="multi-create">방 만들기</button><button id="multi-join">방 참가</button></div>
+  <div class="multi-head"><span class="multi-eyebrow">SCUD / MULTIPLAYER</span><h2 id="multi-title">레이스 로비</h2><p class="multi-note">같은 브라우저의 다른 탭과 함께하는 로컬 테스트 모드입니다.</p></div>
+  <div class="multi-fields"><label>닉네임 <input id="multi-name" maxlength="14" value="PLAYER"></label><label>방 코드 <input id="multi-room" maxlength="6" placeholder="예: A7K2Q"></label></div>
+  <div class="multi-actions multi-entry"><button id="multi-create">방 만들기</button><button id="multi-join">코드로 참가</button></div>
   <ol id="multi-players" class="multi-players"></ol>
-  <div class="multi-actions"><button id="multi-ready" disabled>준비</button><button id="multi-start" disabled>경기 시작</button><button id="multi-close">닫기</button></div>
+  <div class="multi-actions multi-footer"><button id="multi-ready" disabled>준비</button><button id="multi-start" disabled>경기 시작</button><button id="multi-close">닫기</button></div>
 </dialog>
 <dialog id="track-dialog" aria-labelledby="track-dialog-title">
   <header class="track-dialog-header">
@@ -245,7 +234,6 @@
   <h2 id="settings-title">설정</h2>
   <div class="steer-settings">
     <label for="steer-mode">터치 조향</label><select id="steer-mode"><option>BUTTON</option><option>DRAG</option><option>STEERING WHEEL</option></select>
-    <label for="steer-gain">조향 민감도 <output id="gain-label">100%</output></label><input type="range" id="steer-gain" min="50" max="150" step="5" value="100">
     <label for="gas-mode">가속</label><select id="gas-mode"><option>DRAG</option><option>BUTTON</option></select>
     <label for="brake-mode">브레이크</label><select id="brake-mode"><option>DRAG</option><option>BUTTON</option></select>
   </div>

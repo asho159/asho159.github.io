@@ -1,4 +1,6 @@
 import {ranking} from './ranking.js';
+import {createPitArrival} from './pit-arrival.js';
+import {createPitMusic} from './pit-music.js';
 import {bindControls} from './touch-controls.js';
 import {createStandby} from './standby.js';
 import {createRenderBudget,drawingRatio} from './render-budget.js';
@@ -48,60 +50,14 @@ let appliedRatio=0,bufferWidth=0,bufferHeight=0,lastRatioChange=0;
 const scene=new T.Scene();
 const camera=new T.PerspectiveCamera(33,1,.035,120);
 const car=await loadCar();scene.add(car);
-const liveryDialog=$('livery-dialog'),liveryBg=$('livery-bg'),liveryText=$('livery-text'),liveryInk=$('livery-ink');
-const liveryCanvas=$('livery-canvas'),liveryCtx=liveryCanvas.getContext('2d');
-const LIVERY_KEY='scud-front-livery';
-let liveryTexture;
-function updateLiveryTexture(){
-  liveryTexture?.dispose();liveryTexture=new T.CanvasTexture(liveryCanvas);liveryTexture.colorSpace=T.SRGBColorSpace;liveryTexture.needsUpdate=true;
-  car.traverse(object=>{if(!object.isMesh)return;for(const material of [].concat(object.material||[])){const name=String(material?.name||'').toLowerCase();if(/carbon crown|carbon port|carbon starboard|scud enclosure lid/.test(name)){material.map=liveryTexture;material.color.set(0xffffff);material.needsUpdate=true;}}});
-}
-function applyLivery({bg, text, ink}){
-  liveryCtx.fillStyle=bg;liveryCtx.fillRect(0,0,liveryCanvas.width,liveryCanvas.height);
-  liveryCtx.fillStyle=ink;liveryCtx.font='700 72px Arial';liveryCtx.textAlign='center';liveryCtx.textBaseline='middle';liveryCtx.fillText(text||'',320,180);
-  updateLiveryTexture();
-  car.traverse(object=>{
-    if(!object.isMesh)return;
-    const materials=[].concat(object.material||[]);
-    for(const material of materials){
-      if(!material||!material.color)return;
-      // Tint the livery/paint materials while leaving carbon, tyres, glass and metal hardware intact.
-      const name=String(material.name||'').toLowerCase();
-      if(!/(carbon crown|carbon port|carbon starboard|scud enclosure lid)/.test(name))return;
-      material.map=liveryTexture;material.needsUpdate=true;material.color.set(0xffffff);
-    }
-  });
-  liveryBg.value=bg;liveryText.value=text;liveryInk.value=ink;
-  try{localStorage.setItem(LIVERY_KEY,JSON.stringify({bg,text,ink}));}catch{}
-}
-let savedLivery={bg:'#182126',text:'SCUD',ink:'#f4f1e8'};
-try{savedLivery={...savedLivery,...JSON.parse(localStorage.getItem(LIVERY_KEY)||'{}')};}catch{}
-applyLivery(savedLivery);
-$('livery-open').onclick=()=>liveryDialog.showModal();
-$('livery-close').onclick=()=>liveryDialog.close();
-$('livery-apply').onclick=()=>applyLivery({bg:liveryBg.value,text:liveryText.value,ink:liveryInk.value});
-$('livery-reset').onclick=()=>applyLivery({bg:'#182126',text:'SCUD',ink:'#f4f1e8'});
-$('livery-bg').oninput=()=>applyLivery({bg:liveryBg.value,text:liveryText.value,ink:liveryInk.value});
-$('livery-ink').oninput=()=>applyLivery({bg:liveryBg.value,text:liveryText.value,ink:liveryInk.value});
-for(const button of document.querySelectorAll('[data-draw]'))button.onclick=()=>drawMode=button.dataset.draw;
-let drawMode='brush',drawing=false,startX=0,startY=0;
-const point=e=>{const r=liveryCanvas.getBoundingClientRect();return [(e.clientX-r.left)*liveryCanvas.width/r.width,(e.clientY-r.top)*liveryCanvas.height/r.height]};
-liveryCanvas.addEventListener('pointerdown',e=>{drawing=true;[startX,startY]=point(e);liveryCanvas.setPointerCapture(e.pointerId);});
-liveryCanvas.addEventListener('pointermove',e=>{if(!drawing)return;const [x,y]=point(e);liveryCtx.strokeStyle=$('draw-color').value;liveryCtx.fillStyle=$('draw-color').value;liveryCtx.lineWidth=12;liveryCtx.lineCap='round';if(drawMode==='brush'){liveryCtx.beginPath();liveryCtx.moveTo(startX,startY);liveryCtx.lineTo(x,y);liveryCtx.stroke();startX=x;startY=y;}});
-liveryCanvas.addEventListener('pointerup',e=>{if(!drawing)return;drawing=false;const [x,y]=point(e);if(drawMode==='rect')liveryCtx.fillRect(startX,startY,x-startX,y-startY);if(drawMode==='circle'){const r=Math.hypot(x-startX,y-startY);liveryCtx.beginPath();liveryCtx.arc(startX,startY,r,0,Math.PI*2);liveryCtx.fill();}updateLiveryTexture();});
-$('draw-clear').onclick=()=>applyLivery({bg:liveryBg.value,text:'',ink:liveryInk.value});
-$('livery-image').addEventListener('change',event=>{
-  const file=event.target.files?.[0];if(!file)return;
-  const image=new Image();image.onload=()=>{
-    const scale=Math.min(300/image.width,260/image.height,1),w=image.width*scale,h=image.height*scale;
-    liveryCtx.drawImage(image,(640-w)/2,(360-h)/2,w,h);updateLiveryTexture();URL.revokeObjectURL(image.src);
-  };image.src=URL.createObjectURL(file);
-});
+// Keep the original GLB livery; retire only the old cover-editor preference.
+try{localStorage.removeItem('scud-front-livery');}catch{}
 const driver=await createScudDriver(car);
 addFinishes(car,maxAnisotropy);
 const studio=setupStudio(scene,renderer,car);
+const pitArrival=createPitArrival(scene,car,camera);
 const race=createRace(T,scene,car,ranking);
-const timeAttackCourses=createCourses(T,['track07-yeonggwang-2026']);
+const timeAttackCourses=createCourses(T,['track07-yeonggwang-2026','scud-harbor-sprint','scud-ridge-flow']);
 let selectedCourse=timeAttackCourses[0],activeMap,isMonza=false,isSpa=false,isSpielberg=false,isWorldCircuit=false,isMonaco=false;
 const clamp=T.MathUtils.clamp;
 const poses={iso:[.60,.235],front:[0,.002],rear:[Math.PI,.002],left:[Math.PI/2,.002],right:[-Math.PI/2,.002],top:[0,Math.PI/2-.0001],cockpit:[Math.PI,.44]};
@@ -139,11 +95,22 @@ function syncViewerDriver(){
   driver.setView(inside,false,occupied);
   mark($('occupant'),occupied);
   $('occupant').textContent=occupied?'DRIVER ON':'DRIVER OFF';
+  $('occupant').disabled=pitArrival.inspecting;
 }
 $('occupant').onclick=()=>{
+  if(pitArrival.inspecting)return;
   showDriver=!showDriver;
   syncViewerDriver();
 };
+$('garage-service').onclick=()=>{
+  const active=pitArrival.openService();
+  showDriver=true;
+  syncViewerDriver();
+  $('garage-service').textContent=active?'점검 종료':'차량 점검';
+};
+document.addEventListener('garage-service-complete',()=>{
+  showDriver=true;syncViewerDriver();$('garage-service').textContent='차량 점검';
+});
 function select(name){
   pose=name;
   if(!driving)syncViewerDriver();
@@ -179,14 +146,25 @@ function multiReceive(message){
   if(message.type==='join'&&multiHost&&multiRoomState.players.length<8){multiRoomState.players.push({id:message.id,name:message.name,ready:false});multiSend({type:'state',room:multiRoomState.code,state:multiRoomState});}
   if(message.type==='state'){multiRoomState=message.state;multiReady=multiRoomState.players.find(p=>p.id===multiId)?.ready??false;multiRender();}
   if(message.type==='ready'&&multiHost){const p=multiRoomState.players.find(p=>p.id===message.id);if(p)p.ready=message.ready;multiSend({type:'state',room:multiRoomState.code,state:multiRoomState});}
-  if(message.type==='start'){alert('멀티플레이 카운트다운을 시작합니다. 실제 주행 동기화는 다음 단계에서 연결됩니다.');}
+  if(message.type==='start'){previewMultiDeparture();}
 }
 multiBus?.addEventListener('message',e=>multiReceive(e.data));
 $('multi-nav').onclick=()=>multiDialog.showModal();$('multi-close').onclick=()=>multiDialog.close();
 $('multi-create').onclick=()=>{const code=(multiRoom.value||Math.random().toString(36).slice(2,8)).toUpperCase();multiRoom.value=code;multiHost=true;multiRoomState={code,host:multiId,players:[{id:multiId,name:multiName.value||'PLAYER',ready:false}]};multiRender();multiSend({type:'state',room:code,state:multiRoomState});};
 $('multi-join').onclick=()=>{const code=multiRoom.value.trim().toUpperCase();if(!code)return;multiHost=false;multiRoomState={code,host:null,players:[]};multiSend({type:'join',room:code,id:multiId,name:multiName.value||'PLAYER'});multiRender();};
 $('multi-ready').onclick=()=>{multiReady=!multiReady;const p=multiRoomState?.players.find(p=>p.id===multiId);if(p)p.ready=multiReady;multiSend({type:'ready',room:multiRoomState.code,id:multiId,ready:multiReady});multiRender();};
-$('multi-start').onclick=()=>multiSend({type:'start',room:multiRoomState.code});
+function previewMultiDeparture(){
+  if(driving)switchMode(false);
+  multiDialog.close();
+  pitArrival.depart(()=>{
+    multiDialog.showModal();
+    $('multi-preview-note').textContent='출발 연출 미리보기 완료 · 현재는 로컬 로비이며, 다른 플레이어와의 주행 동기화는 아직 연결되지 않았습니다.';
+  },'MULTIPLAYER');
+}
+const multiPreviewNote=document.createElement('p');multiPreviewNote.id='multi-preview-note';multiPreviewNote.setAttribute('role','status');
+multiPreviewNote.textContent='경기 시작은 현재 피트 출발 연출 미리보기입니다. 실제 멀티 주행은 아직 지원하지 않습니다.';multiDialog.append(multiPreviewNote);
+$('multi-start').textContent='출발 연출 미리보기';
+$('multi-start').onclick=()=>{multiSend({type:'start',room:multiRoomState.code});previewMultiDeparture();};
 const dialog=$('ref-dialog');
 $('reference').onclick=()=>{dialog.showModal();};
 $('close-ref').onclick=()=>dialog.close();
@@ -197,6 +175,7 @@ const keyMap={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Arrow
 const controls=bindControls(document,()=>driving&&!paused);
 let touchInput={steer:0,gas:0,brake:0};
 const driveAudio=createDriveAudio();
+createPitMusic($('pit-music-toggle'));
 function resetDriveGears(){
   driveAudio.resetGears(selectedCourse.grandPrixPerformance?GP_MAX_SPEED*3.6:selectedCourse.speedKph??MAX_SPEED_KPH);
 }
@@ -284,7 +263,8 @@ function inputHeld(action){
   return keyboardHas(action)?1:touchInput[action]||0;
 }
 function turnInput(){
-  return Number(keyboardHas('right'))-Number(keyboardHas('left'))||touchInput.steer;
+  const keyboardTurn=Number(keyboardHas('right'))-Number(keyboardHas('left'));
+  return clamp(touchInput.steer+keyboardTurn,-1,1);
 }
 function keyboardHas(action){
   for(const code of keyboard)if(keyMap[code]===action)return true;
@@ -473,8 +453,8 @@ $('close-tracks').onclick=()=>trackDialog.close();
 $('start-race').onclick=()=>{
   driveAudio.unlock();
   trackDialog.close();
-  switchMode(true);
-  $('run').focus();
+  if(driving){$('run').focus();return;}
+  pitArrival.depart(()=>{switchMode(true);$('run').focus();});
 };
 studio.setRace(false);
 window.addEventListener('keydown',e=>{
@@ -488,7 +468,8 @@ window.addEventListener('blur',clearInput);
 window.addEventListener('pagehide',clearInput);
 function pinchDistance(){const [a,b]=touches.values();return b?Math.hypot(a.x-b.x,a.y-b.y):0;}
 function zoomViewer(factor){
-  if(Number.isFinite(factor)&&factor>0)zoom=clamp(zoom*factor,.45,2.5);
+  // Keep the studio camera outside the garage shell when the user pinches/wheels inward.
+  if(Number.isFinite(factor)&&factor>0)zoom=clamp(zoom*factor,.78,2.2);
 }
 const isLookingOnboard=()=>driving&&timeAttackCamera==='onboard';
 canvas.onpointerdown=e=>{
@@ -516,7 +497,7 @@ canvas.onpointermove=e=>{
     return;
   }
   if(driving)adjustTimeAttackOrbit(dx,dy);
-  else if(Math.abs(dx)+Math.abs(dy)>0){yaw-=dx*.008;pitch=clamp(pitch+dy*.006,-1.54,1.54);select('');}
+  else if(Math.abs(dx)+Math.abs(dy)>0){yaw-=dx*.008;pitch=clamp(pitch+dy*.006,.02,.82);select('');}
 };
 const releaseViewPointer=e=>touches.delete(e.pointerId);
 canvas.onpointerup=e=>{
@@ -653,6 +634,23 @@ function drawRoute(canvas,map,heading=0,position=null) {
   }
   ctx.restore();
 }
+function drawTrackPreview(canvas,map){
+  const ctx=canvas.getContext('2d');
+  ctx.fillStyle='#f7f8fa';ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.strokeStyle='#e2e5e9';ctx.lineWidth=1;
+  for(let x=0;x<=canvas.width;x+=32){ctx.beginPath();ctx.moveTo(x+.5,0);ctx.lineTo(x+.5,canvas.height);ctx.stroke();}
+  for(let y=0;y<=canvas.height;y+=32){ctx.beginPath();ctx.moveTo(0,y+.5);ctx.lineTo(canvas.width,y+.5);ctx.stroke();}
+  ctx.save();ctx.translate(map.centerPixelX,map.halfHeight);
+  ctx.lineJoin='round';ctx.lineCap='round';
+  ctx.strokeStyle='#cbd0d6';ctx.lineWidth=10;ctx.stroke(map.shape);
+  ctx.strokeStyle='#454b55';ctx.lineWidth=3;ctx.stroke(map.shape);
+  if(map.pitShape){ctx.strokeStyle='#929aa5';ctx.lineWidth=1.5;ctx.stroke(map.pitShape);}
+  const magnitude=Math.hypot(map.startDX,map.startDY)||1;
+  const dx=map.startDX/magnitude*9,dy=map.startDY/magnitude*9;
+  ctx.strokeStyle='#b62f43';ctx.lineWidth=4;ctx.lineCap='square';
+  ctx.beginPath();ctx.moveTo(map.startX-dx,map.startY-dy);ctx.lineTo(map.startX+dx,map.startY+dy);ctx.stroke();
+  ctx.restore();
+}
 for(const course of timeAttackCourses){
   const card=$('track-card-template').content.firstElementChild.cloneNode(true);
   card.dataset.trackId=course.trackId;
@@ -670,10 +668,11 @@ for(const course of timeAttackCourses){
     credits.className='circuit-credits';card.append(credits);
   }
   const button=card.querySelector('button');
+  button.hidden=false;
   button.onclick=()=>selectTrack(course);
   button.setAttribute('aria-label',circuitName(course)+' 선택');
   const preview=card.querySelector('canvas');
-  drawRoute(preview,makeMap(course.points,preview,false,course.pitLane,course.noOvertaking,course.sectorDistances?.map(m=>m/course.length)));
+  drawTrackPreview(preview,makeMap(course.points,preview,false,course.pitLane,course.noOvertaking,course.sectorDistances?.map(m=>m/course.length)));
   trackCards.append(card);
 }
 selectTrack(selectedCourse);
@@ -774,7 +773,7 @@ function updateRaceHUD() {
       s.pending?'피트 예약 · '+s.pending:s.invalid?'LAP INVALID':'';
     return;
   }
-  const pitStatus=s.pitReady?'교체 완료 · '+s.driverKg+' kg 드라이버 · 출차 가능':s.pit&&!s.pitExitGreen?'피트 출구 적색 신호'
+  const pitStatus=s.serviceRemaining>0?'SCUD 정비 중 · '+Math.ceil(s.serviceRemaining)+'초':s.pitReady?'교체 완료 · '+s.driverKg+' kg 드라이버 · 출차 가능':s.pit&&!s.pitExitGreen?'피트 출구 적색 신호'
     :s.pitLimiter?'PIT LIMITER · '+s.pitLimit+' km/h'
     :s.pitApproach?'피트 감속 · '+s.pitLimit+' km/h':null;
   const lapStatus=s.lapKind??(s.current<2?s.lastLapKind:null);
@@ -804,14 +803,18 @@ function updateFormulaTimeAttack(wallTime,dt,aspect,now){
     driveAudio.update(formulaAttack.state,input,dt);
   }
   if(now-lastHUD>70){lastHUD=now;updateRaceHUD();}
+  pitArrival.service(formulaAttack.state);
   return formulaAttack.updateCamera(camera,timeAttackCamera,aspect);
 }
 function render(now){
   const elapsed=Math.max(0,(now-previous)/1000);previous=now;
-  const wallTime=elapsed>1?0:elapsed;
-  if(elapsed>1){clearInput();renderBudget.reset();}
-  const dt=Math.min(wallTime,.25);
+  // A slow WebGL frame must not erase a held accelerator or freeze physics.
+  // Visibility changes already clear input and reset the clock separately.
+  const wallTime=Math.min(elapsed,.25);
+  if(elapsed>1)renderBudget.reset();
+  const dt=wallTime;
   if(document.hidden||contextLost)return;
+  if(!driving)pitArrival.service(null);
   const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
   const nearRoad=driving&&timeAttackCamera!=='orbit';
   const still=!driving&&!touches.size;
@@ -821,14 +824,16 @@ function render(now){
   const ratio=drawingRatio(w,h,devicePixelRatio,viewCap,basePixels,driving?renderScale:1);
   // Resize immediately on rotation; otherwise wait for a meaningful change.
   const resized=w!==bufferWidth||h!==bufferHeight;
-  if(resized||!appliedRatio||(now-lastRatioChange>2000&&Math.abs(ratio-appliedRatio)>.035)){
+  if(!document.body.classList.contains('pit-resizing')&&(resized||!appliedRatio||(now-lastRatioChange>2000&&Math.abs(ratio-appliedRatio)>.035))){
     renderer.setPixelRatio(ratio);renderer.setSize(w,h,false);
     appliedRatio=ratio;bufferWidth=w;bufferHeight=h;lastRatioChange=now;
   }
   const aspect=w/h;let fov=33;
   camera.up.set(0,1,0);
+  // Sample touch controls before either race implementation consumes the frame.
+  // This keeps steering buttons responsive in both the regular and formula modes.
   if(driving&&!paused)touchInput=controls.read(dt);
-  const standing=!driving&&!showDriver;
+  const standing=!driving&&!showDriver&&!pitArrival.inspecting;
   standby.update(standing,now*.001);
   if(formulaAttack)fov=updateFormulaTimeAttack(wallTime,dt,aspect,now);
   else if(driving){
@@ -837,6 +842,7 @@ function render(now){
     // Consume elapsed foreground time even if a software-rendered frame is slow.
     let remaining=paused?0:wallTime;while(remaining>0){const step=Math.min(.25,remaining);race.update(step,input);remaining-=step;}
     const s=race.state;
+    pitArrival.service(s);
     if(!paused)driveAudio.update(s,input,dt);
     for(const pivot of car.userData.frontPivots)pivot.rotation.y=wheelSteering(s.steerAngle,pivot.position.x);
     for(const p of car.userData.wheelSpins)p.rotation.x+=paused?0:wheelSpinAngle(s.velocity*dt,.205);
@@ -880,6 +886,7 @@ function render(now){
     arm.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)).multiplyScalar(radius);
     camera.position.copy(focus).add(arm);camera.lookAt(focus);
   }
+  pitArrival.update(dt,driving);
   if(isLookingOnboard())applyOnboardView(camera,onboardView);
   // Keep the cockpit instruments in view while giving external driving cameras a tighter near plane.
   const near=!driving?.035:timeAttackCamera==='onboard'?.075:timeAttackCamera==='tcam'?.12:.24;

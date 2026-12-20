@@ -89,9 +89,9 @@ export function buildVegetation({T,root,course,atlas,relief,season,occupied=[],g
         if(barrier&&row>0&&((p.z<130&&p.z>-585&&p.x>-215&&side<0)||
           (p.z>960&&p.x>-610&&side>0))&&random()<.81)continue;
         const choice=random();
-        const kind=choice<(canal?.29:.21)?3:choice<(woodland?.87:spa?.63:gp?.36:.42)?1:choice<.75?0:2;
-        const height=kind===3?1.35+random()*1.75:(canal?5.1:gp?9:6)+random()*(canal?3:gp?8:5);
-        const width=height*(kind===1?.62:kind===3?1.12:kind===2?.69:.86);
+        const kind=choice<(canal?.12:.08)?3:choice<(woodland?.87:spa?.63:gp?.36:.42)?1:choice<.75?0:2;
+        const height=kind===3?2.0+random()*2.1:(canal?5.1:gp?9:6)+random()*(canal?3:gp?8:5);
+        const width=height*(kind===1?.58:kind===3?.82:kind===2?.69:.78);
         const angle=random()*Math.PI*2;
         const groundClear=Math.max((p.halfWidth??course.width/2)+(canal?4:7),runoff[i*2+Number(side>0)]);
         const frontage=gp&&(distance<(spa?155:175)||spa&&Math.abs(i*spacing-1047)<35);
@@ -103,9 +103,11 @@ export function buildVegetation({T,root,course,atlas,relief,season,occupied=[],g
     }
   }
   if(woodland){
-    for(let x=-1050;x<400;x+=32)for(let z=-460;z<980;z+=32){
-      const px=x+random()*23,pz=z+random()*23,height=9+random()*11;
-      plant(px,pz,height,height*.55,1,random()*2*Math.PI,false);
+    for(let x=-1050;x<520;x+=26)for(let z=-520;z<1040;z+=26){
+      const px=x+random()*19,pz=z+random()*19;
+      const evergreen=random()<.58, height=evergreen?8+random()*13:6+random()*10;
+      const width=height*(evergreen?.48:.72);
+      plant(px,pz,height,width,evergreen?1:(random()<.45?0:2),random()*2*Math.PI,false);
     }
   }
   // Quayside and street rows use the existing canal grid and building bounds.
